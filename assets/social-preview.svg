@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="titre description">
+  <title id="titre">Open Intelligence Casebook</title>
+  <desc id="description">Quatre études en français : Titane, Portal Kombat, GNSS et XZ Utils.</desc>
+  <rect x="0" y="0" width="1280" height="640" rx="0" fill="#102630" stroke="none"/>
+  <rect x="38" y="36" width="1204" height="568" rx="22" fill="none" stroke="#31515C"/>
+  <rect x="77" y="83" width="7" height="40" rx="3" fill="#65DBC3" stroke="none"/>
+  <text x="102" y="111" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#65DBC3" font-weight="700" text-anchor="start" letter-spacing="2.5">PORTFOLIO OSINT</text>
+  <text x="79" y="233" font-family="DejaVu Sans, sans-serif" font-size="58" fill="#F3FAF8" font-weight="700" text-anchor="start">Open Intelligence</text>
+  <text x="79" y="310" font-family="DejaVu Sans, sans-serif" font-size="62" fill="#F3FAF8" font-weight="700" text-anchor="start">Casebook</text>
+  <text x="82" y="391" font-family="DejaVu Sans, sans-serif" font-size="27" fill="#C6DFDE" font-weight="400" text-anchor="start">Quatre études en français</text>
+  <text x="82" y="429" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#C6DFDE" font-weight="400" text-anchor="start">Synthèses, preuves et rapports PDF</text>
+  <line x1="82" y1="491" x2="654" y2="491" stroke="#31515C" stroke-width="2"/>
+  <text x="82" y="540" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#9EBAC2" font-weight="400" text-anchor="start">github.com/AtomCrtr/open-intelligence-casebook</text>
+  <rect x="746" y="104" width="448" height="430" rx="18" fill="#163540" stroke="#31515C"/>
+  <text x="781" y="172" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#65DBC3" font-weight="700" text-anchor="start">01</text>
+  <text x="841" y="172" font-family="DejaVu Sans, sans-serif" font-size="31" fill="#F3FAF8" font-weight="700" text-anchor="start">Titane</text>
+  <text x="843" y="203" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#C6DFDE" font-weight="400" text-anchor="start">Résilience aéronautique</text>
+  <line x1="781" y1="222" x2="1156" y2="222" stroke="#355763" stroke-width="1"/>
+  <text x="781" y="269" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#65DBC3" font-weight="700" text-anchor="start">02</text>
+  <text x="841" y="269" font-family="DejaVu Sans, sans-serif" font-size="31" fill="#F3FAF8" font-weight="700" text-anchor="start">Portal Kombat</text>
+  <text x="843" y="300" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#C6DFDE" font-weight="400" text-anchor="start">Réseau et dissémination</text>
+  <line x1="781" y1="319" x2="1156" y2="319" stroke="#355763" stroke-width="1"/>
+  <text x="781" y="366" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#65DBC3" font-weight="700" text-anchor="start">03</text>
+  <text x="841" y="366" font-family="DejaVu Sans, sans-serif" font-size="31" fill="#F3FAF8" font-weight="700" text-anchor="start">GNSS</text>
+  <text x="843" y="397" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#C6DFDE" font-weight="400" text-anchor="start">Navigation aérienne</text>
+  <line x1="781" y1="416" x2="1156" y2="416" stroke="#355763" stroke-width="1"/>
+  <text x="781" y="463" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#65DBC3" font-weight="700" text-anchor="start">04</text>
+  <text x="841" y="463" font-family="DejaVu Sans, sans-serif" font-size="31" fill="#F3FAF8" font-weight="700" text-anchor="start">XZ Utils</text>
+  <text x="843" y="494" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#C6DFDE" font-weight="400" text-anchor="start">Compromission logicielle</text>
+</svg>
