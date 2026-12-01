@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="482" viewBox="0 0 720 482" role="img" aria-labelledby="titre description">
+  <title id="titre">Lire une preuve dans Portal Kombat</title>
+  <desc id="description">Dans l’export VIGINUM figé, 371 observations correspondent à 370 domaines distincts. Ces chiffres décrivent le fichier étudié. Voir C2-PUB-001.</desc>
+  <defs><marker id="fleche" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M1 1 L7 4 L1 7" fill="none" stroke="#17655D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+  <rect x="0" y="0" width="720" height="482" rx="22" fill="#F2F7F6" stroke="none"/>
+  <rect x="28" y="30" width="6" height="46" rx="3" fill="#218574" stroke="none"/>
+  <text x="50" y="63" font-family="DejaVu Sans, sans-serif" font-size="36" fill="#173849" font-weight="700" text-anchor="start">Lire une preuve</text>
+  <text x="50" y="100" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#365967" font-weight="400" text-anchor="start">Portal Kombat · affirmation C2-PUB-001</text>
+  <rect x="42" y="132" width="636" height="80" rx="14" fill="#FFFFFF" stroke="#BED6D2"/>
+  <text x="66" y="167" font-family="DejaVu Sans, sans-serif" font-size="25" fill="#17655D" font-weight="700" text-anchor="start">Source</text>
+  <text x="66" y="193" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#365967" font-weight="400" text-anchor="start">Export VIGINUM figé</text>
+  <line x1="360" y1="216" x2="360" y2="240" stroke="#17655D" stroke-width="2" marker-end="url(#fleche)"/>
+  <rect x="42" y="248" width="636" height="110" rx="14" fill="#FFFFFF" stroke="#BED6D2"/>
+  <text x="67" y="298" font-family="DejaVu Sans, sans-serif" font-size="46" fill="#173849" font-weight="700" text-anchor="start">371</text>
+  <text x="69" y="332" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#365967" font-weight="400" text-anchor="start">observations</text>
+  <line x1="360" y1="269" x2="360" y2="337" stroke="#BED6D2" stroke-width="1"/>
+  <text x="392" y="298" font-family="DejaVu Sans, sans-serif" font-size="46" fill="#173849" font-weight="700" text-anchor="start">370</text>
+  <text x="393" y="332" font-family="DejaVu Sans, sans-serif" font-size="23" fill="#365967" font-weight="400" text-anchor="start">domaines distincts</text>
+  <rect x="42" y="378" width="636" height="69" rx="14" fill="#DCEEEA" stroke="none"/>
+  <text x="66" y="408" font-family="DejaVu Sans, sans-serif" font-size="22" fill="#17655D" font-weight="700" text-anchor="start">Portée du décompte</text>
+  <text x="66" y="434" font-family="DejaVu Sans, sans-serif" font-size="20" fill="#173849" font-weight="400" text-anchor="start">Audience et contrôle exigent d’autres preuves.</text>
+</svg>
