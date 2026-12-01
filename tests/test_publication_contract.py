@@ -232,3 +232,26 @@ def test_invalid_ledger_and_register_give_diagnostics(tmp_path):
     assert any("source 1" in p and "objet" in p for p in problems)
     assert sum("texte de citation non vide" in p for p in problems) == 2
     assert any("evidence_register.csv" in p and "colonnes" in p for p in problems)
+
+
+def test_quote_must_be_in_its_own_numbered_source_sections(tmp_path):
+    (tmp_path / "report.md").write_text("Source [1].\n", encoding="utf-8")
+    (tmp_path / "citations-ledger.json").write_text(
+        '{"sources":[{"id":1,"url":"https://example.org","title":"Exemple",'
+        '"accessed":"2026-12-01","quotes":[{"text":"Citation de contrôle."}]}]}',
+        encoding="utf-8",
+    )
+    extracts = tmp_path / "source-extracts.md"
+    extracts.write_text(
+        "# Extraits\n\n## S-001 / Source attendue\n\nAutre passage.\n\n"
+        "## S-002 / Autre source\n\nCitation de contrôle.\n",
+        encoding="utf-8",
+    )
+    assert any("citation absente" in p and "S-001" in p for p in check_case.check_case(tmp_path))
+
+    with extracts.open("a", encoding="utf-8") as handle:
+        handle.write("\n## S-001 / Ajout vérifié\n\nCitation de contrôle.\n")
+    assert check_case.check_case(tmp_path) == []
+
+    extracts.write_text("# Extraits\n\nCitation de contrôle.\n", encoding="utf-8")
+    assert check_case.check_case(tmp_path) == []
