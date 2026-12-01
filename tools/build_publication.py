@@ -10,7 +10,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import xml.etree.ElementTree as ET
 
 # Fixed reproducible-build epoch for the public v1 series.
 os.environ.setdefault('SOURCE_DATE_EPOCH', '1788048000')
@@ -21,6 +20,11 @@ from urllib.parse import quote, urlsplit
 import fitz
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+if __package__:
+    from .check_public_inventory import read_manifest, validate_svgs
+else:
+    from check_public_inventory import read_manifest, validate_svgs
 
 ROOT = Path(__file__).resolve().parents[1]
 C1 = ROOT / 'cases/case-01-titanium'
@@ -413,48 +417,33 @@ def sha256(path: Path) -> str:
 
 
 def write_publication_files() -> None:
-    generated = [
-        C1/'data/key_metrics.csv', C1/'provenance.csv', *sorted((C1/'figures').glob('*.svg')), C1/'report.pdf',
-        C2/'data/key_metrics.csv', C2/'provenance.csv', *sorted((C2/'figures').glob('*.svg')), C2/'report.pdf',
-        C3/'provenance.csv', *sorted((C3/'figures').glob('*.svg')), C3/'report.pdf',
-        C4/'provenance.csv', C4/'report.pdf', ROOT/'READING_GUIDE.pdf', ROOT/'BEGINNER_READING_TEST.pdf',
-    ]
-    generated += [path for case in [C1, C2] for path in sorted((case/'data').glob('*'))
-                  if path.is_file() and path.name != 'key_metrics.csv']
-    with (PUB/'checksums.sha256').open('w',encoding='utf-8',newline='\n') as f:
-        for p in generated:
-            f.write(f'{sha256(p)}  {p.relative_to(ROOT).as_posix()}\n')
+    """Write the checksums without modifying the declared publication inventory."""
+    declared = sorted(ROOT / path for path in read_manifest(ROOT))
+    inventory = set(declared)
+    checksummed = []
+    for case in (C1, C2, C3, C4):
+        if case in (C1, C2):
+            checksummed.append(case / 'data/key_metrics.csv')
+        checksummed.append(case / 'provenance.csv')
+        checksummed.extend(
+            path for path in declared if path.parent == case / 'figures' and path.suffix == '.svg'
+        )
+        checksummed.append(case / 'report.pdf')
+    checksummed.extend([ROOT / 'READING_GUIDE.pdf', ROOT / 'BEGINNER_READING_TEST.pdf'])
+    checksummed.extend(
+        path for path in declared
+        if path.parent in (C1 / 'data', C2 / 'data') and path.name != 'key_metrics.csv'
+    )
+    undeclared = set(checksummed) - inventory
+    if undeclared:
+        paths = ', '.join(path.relative_to(ROOT).as_posix() for path in sorted(undeclared))
+        raise RuntimeError(f'Artefacts à vérifier absents du manifeste : {paths}')
 
-    intended = [
-        p for p in ROOT.rglob('*')
-        if p.is_file()
-        and '.git' not in p.parts
-        and '.ruff_cache' not in p.parts
-        and '.pytest_cache' not in p.parts
-        and not any(part.startswith('__pycache__') for part in p.parts)
-        and p.suffix.lower() not in {'.pyc', '.pyo', '.pyd'}
+    lines = [
+        f'{sha256(path)}  {path.relative_to(ROOT).as_posix()}'
+        for path in checksummed
     ]
-    # generated workflow logs/temp files are never inside the repo; list all tracked/intended package files except the manifest itself.
-    with (PUB/'public-manifest.csv').open('w',encoding='utf-8',newline='') as f:
-        w=csv.writer(f, lineterminator='\n')
-        w.writerow(['path','class','publication_rule'])
-        for p in sorted(intended):
-            rel=p.relative_to(ROOT).as_posix()
-            if rel=='publication/public-manifest.csv': continue
-            if rel.endswith('.pdf'): cls='generated_report'; rule='public_original_analysis'
-            elif '/figures/' in rel and rel.endswith('.svg'): cls='derived_figure'; rule='public_original_derivation'
-            elif rel.startswith(('.github/', 'tools/')): cls='build_tooling'; rule='public_original_code'
-            elif rel.startswith('assets/'): cls='branding'; rule='public_original_content'
-            elif rel.startswith('LICENSES/'): cls='licence_text'; rule='verbatim_third_party_licence_text'
-            elif rel.startswith('tests/'):
-                cls='build_validation'
-                rule='public_original_code'
-            elif rel.endswith('/data/reproduction_masses.csv'):
-                cls='normalized_open_data'; rule='eurostat_reuse_with_attribution'
-            elif rel.endswith('.csv'): cls='derived_data'; rule='public_original_derivation'
-            else: cls='documentation'; rule='public_original_or_link_only_sources'
-            w.writerow([rel,cls,rule])
-        w.writerow(['publication/public-manifest.csv','publication_control','public_original_content'])
+    (PUB / 'checksums.sha256').write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
 
 
 def validate_public_provenance() -> None:
@@ -493,18 +482,19 @@ FORBIDDEN_TOKENS = ['/mnt/data/','C:\\Users\\','file://','private-user-images.gi
 
 
 def public_text_files() -> list[Path]:
-    """Audience-facing documentation and data scanned for local paths and private URLs."""
-    roots = [ROOT/'README.md', ROOT/'READING_GUIDE.md', ROOT/'BEGINNER_READING_TEST.md', ROOT/'NOTICE.md', ROOT/'DISCLAIMER.md', ROOT/'AI_TRANSPARENCY.md', ROOT/'CONTRIBUTING.md']
-    roots += [p for base in [ROOT/'cases', ROOT/'methodology', ROOT/'publication'] for p in base.rglob('*') if p.is_file() and p.suffix.lower() in {'.md','.csv','.sha256'} and p.name != 'release-checklist.md']
-    return sorted(roots)
+    """Audience-facing documentation and data declared in the publication inventory."""
+    paths = sorted(ROOT / name for name in read_manifest(ROOT))
+    return [
+        path for path in paths
+        if path.suffix.lower() in {'.md', '.csv', '.json', '.sha256'}
+        and path.relative_to(ROOT).parts[0] not in {'.github', 'tests', 'tools'}
+        and path != PUB / 'release-checklist.md'
+    ]
 
 
 def validate_repository() -> None:
     validate_public_provenance()
-    # SVG parse
-    svgs=list(C1.joinpath('figures').glob('*.svg'))+list(C2.joinpath('figures').glob('*.svg'))
-    if len(svgs)!=12: raise RuntimeError(f'Nombre de SVG inattendu: {len(svgs)}')
-    for p in svgs: ET.parse(p)
+    validate_svgs(ROOT, read_manifest(ROOT))
 
     # Sensitive/local-path scan over audience-facing documentation and data.
     # Build tooling is excluded because it necessarily contains the patterns used by the scanner itself.
@@ -540,13 +530,20 @@ def write_release_checklist() -> None:
     sys.path.insert(0, str(ROOT/'tools'))
     import check_case
 
-    cases = sorted(p for p in (ROOT/'cases').iterdir() if p.is_dir())
-    problems = {case.name: check_case.check_case(case) for case in cases}
+    cases = (C1, C2, C3, C4)
+    common_files = ("report.md", "evidence-map.md", "provenance.csv", "sources.md")
+    case4_files = ("citations-ledger.json", "source-extracts.md", "evidence-register.md")
+    problems = {
+        case.name: check_case.check_case(
+            case, required_files=common_files + (case4_files if case == C4 else ())
+        )
+        for case in cases
+    }
     failing = {name: issues for name, issues in problems.items() if issues}
     if failing:
         raise RuntimeError(f'Traçabilité des cas en échec : {failing}')
-    for path in sorted(C4.iterdir()):
-        if path.suffix.lower() not in {'.md', '.csv', '.json'}:
+    for path in public_text_files():
+        if not path.is_relative_to(C4):
             continue
         text = path.read_text(encoding='utf-8')
         if 'avatars.githubusercontent.com' in text or 'VERDICT DU TEST DU WORKSPACE' in text:
@@ -563,16 +560,15 @@ def write_release_checklist() -> None:
         doc.close()
         return facts
 
-    svgs = list(C1.joinpath('figures').glob('*.svg')) + list(C2.joinpath('figures').glob('*.svg'))
+    svg_count = sum(path.endswith('.svg') for path in read_manifest(ROOT))
     checksum_lines = (PUB/'checksums.sha256').read_text(encoding='utf-8').splitlines()
     case_list = ', '.join(f'`{name}`' for name in problems)
     tokens = ', '.join(f'`{token}`' for token in FORBIDDEN_TOKENS)
     lines = [
         '# Contrôle de publication — édition publique',
         '',
-        '**Statut : PASS.** Fichier généré par `tools/build_publication.py` à la fin d\'une construction réussie. '
-        'La première section ne rapporte que des contrôles exécutés par le générateur ; la seconde liste des '
-        'engagements vérifiés par revue humaine, que le générateur ne contrôle pas.',
+        '**État des contrôles automatiques : PASS.** Rapport produit à la fin de la construction. '
+        'La revue humaine et la décision de publication se consignent séparément pour chaque édition.',
         '',
         '## Contrôles automatiques',
         '',
@@ -581,7 +577,7 @@ def write_release_checklist() -> None:
         f'Case 03 : {claims(C3)} ; Case 04 : {claims(C4)} (minimum 8 par cas, lignée informationnelle renseignée).',
         '- [x] Case 02 : étude commune DFRLab / CheckFirst déclarée comme une seule lignée ; source S-029 bornée à C2-PUB-008.',
         '- [x] Case 04 : aucune URL d\'avatar ni section interne d\'évaluation dans les fichiers publiés.',
-        f'- [x] Figures SVG : {len(svgs)} fichiers analysés sans erreur.',
+        f'- [x] Fichiers SVG : {svg_count} fichiers analysés sans erreur.',
         f'- [x] PDF : Case 01 ({pdf_facts(C1/"report.pdf")}), Case 02 ({pdf_facts(C2/"report.pdf")}), '
         f'Case 03 ({pdf_facts(C3/"report.pdf")}), Case 04 ({pdf_facts(C4/"report.pdf")}), '
         f'guide de lecture ({pdf_facts(ROOT/"READING_GUIDE.pdf")}), '
@@ -590,20 +586,16 @@ def write_release_checklist() -> None:
         f'- [x] Recherche de motifs interdits ({tokens}) dans {len(public_text_files())} fichiers publics : aucune occurrence.',
         f'- [x] Empreintes SHA-256 : {len(checksum_lines)} fichiers générés vérifiés (`checksums.sha256`).',
         '',
-        '## Engagements vérifiés par revue humaine (non contrôlés par le générateur)',
+        '## Revue humaine de l’édition',
         '',
-        '- Historique Git du dépôt canonique privé non copié.',
-        '- Aucune donnée brute tierce aux droits incertains n\'est redistribuée ; voir la [revue des droits](rights-review.md).',
-        '- Case 01 : séparation commerce ≠ aéronautique ≠ qualification ≠ substitution.',
-        '- Case 02 : séparation visibilité ≠ coordination ≠ attribution ≠ impact.',
-        '- Case 03 : évaluation documentaire ; aucune trajectoire, aucun identifiant avion, aucune donnée GPSJAM ; citations OACI, IATA, UIT et intervenants de l\'atelier paraphrasées.',
-        '- Case 04 : instruit dans un espace de travail distinct, publié sous forme assainie (écarts documentés en tête du rapport) ; '
-        'aucune tentative d\'identification des personnes derrière les pseudonymes.',
-        '- Licences : code original Apache-2.0 ; contenu analytique original CC BY 4.0 ; matériaux tiers non relicenciés.',
-        '- `NOTICE.md`, `DISCLAIMER.md` et `AI_TRANSPARENCY.md` accessibles depuis le README.',
+        '- Vérifier le périmètre du snapshot, l’historique exporté et la minimisation.',
+        '- Vérifier les droits de redistribution et l’attribution des sources. Voir la [revue des droits](rights-review.md).',
+        '- Confirmer la cohérence entre conclusions, preuves et limites, pour chaque cas.',
+        '- Contrôler l’accessibilité des documents et les mentions de licence et de transparence IA.',
+        '- Consigner la décision de publication pour la version et les empreintes examinées.',
         '',
         '```text',
-        'RELEASE READINESS: PASS',
+        'TECHNICAL CHECKS: PASS',
         '```',
         '',
     ]

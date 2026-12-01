@@ -130,9 +130,11 @@ def test_writable_ci_pins_upload_action_and_scopes_token():
     )
     commit_section = workflow.split("- name: Commit publication package", 1)[1]
     assert commit_section.index("python tools/build_publication.py") < commit_section.index(
-        "git add --"
+        "git add --update --"
     )
     assert "publication/release-checklist.md" in commit_section
+    for case in ("case-01-titanium", "case-02-portal-kombat", "case-03-gnss-interference"):
+        assert f"'cases/{case}/figures/*.svg'" in commit_section
 
 
 def test_changed_timeline_svg_has_no_trailing_whitespace():
@@ -180,11 +182,14 @@ def test_release_checklist_is_derived_from_executed_checks():
         checklist = checklist_path.read_text(encoding="utf-8")
     finally:
         checklist_path.write_bytes(original)
-    automated, human = checklist.split("## Engagements vérifiés par revue humaine", 1)
+    automated, human = checklist.split("## Revue humaine de l’édition", 1)
     for case_dir in sorted(p for p in (ROOT / "cases").iterdir() if p.is_dir()):
         assert f"`{case_dir.name}`" in automated
-    assert "Case 04 : " in automated and "Case 04 : " in human
+    assert "Case 04 : " in automated
+    assert "Consigner la décision de publication" in human
     assert "- [x]" not in human
+    assert "TECHNICAL CHECKS: PASS" in checklist
+    assert "RELEASE READINESS: PASS" not in checklist
     assert checklist == original.decode("utf-8")
 
 
@@ -196,3 +201,34 @@ def test_case3_documentary_edition_contract():
     report = (CASE03 / "report.md").read_text(encoding="utf-8")
     assert "non destinée à la navigation" in report
     assert "ongoing without interruption" not in report
+
+
+def test_empty_case_and_required_pieces_are_reported(tmp_path):
+    assert any("aucun document" in p for p in check_case.check_case(tmp_path))
+    (tmp_path / "README.md").write_text("# Présentation\n", encoding="utf-8")
+    assert check_case.check_case(tmp_path) == []
+    problems = check_case.check_case(tmp_path, required_files=("report.md",))
+    assert any("report.md" in p and "manquant" in p for p in problems)
+
+
+def test_invalid_ledger_and_register_give_diagnostics(tmp_path):
+    ledger = tmp_path / "citations-ledger.json"
+    ledger.write_text("[]", encoding="utf-8")
+    assert any("objet JSON" in p for p in check_case.check_case(tmp_path))
+
+    ledger.write_text(
+        '{"sources":[false,{"id":1,"url":"https://example.org","title":"Exemple",'
+        '"accessed":"2026-12-01","quotes":[false,{"text":"  "}]}]}',
+        encoding="utf-8",
+    )
+    extracts = tmp_path / "source-extracts.md"
+    extracts.write_text("Un extrait vérifiable.\n", encoding="utf-8")
+    report = tmp_path / "report.md"
+    report.write_text("Source [1].\n", encoding="utf-8")
+    register = tmp_path / "evidence_register.csv"
+    register.write_text(",".join(check_case.REGISTER_COLUMNS) + "\nE-001,log\n", encoding="utf-8")
+
+    problems = check_case.check_case(tmp_path)
+    assert any("source 1" in p and "objet" in p for p in problems)
+    assert sum("texte de citation non vide" in p for p in problems) == 2
+    assert any("evidence_register.csv" in p and "colonnes" in p for p in problems)
