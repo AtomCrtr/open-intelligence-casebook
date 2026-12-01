@@ -541,7 +541,14 @@ def write_release_checklist() -> None:
     import check_case
 
     cases = sorted(p for p in (ROOT/'cases').iterdir() if p.is_dir())
-    problems = {case.name: check_case.check_case(case) for case in cases}
+    common_files = ("report.md", "evidence-map.md", "provenance.csv", "sources.md")
+    case4_files = ("citations-ledger.json", "source-extracts.md", "evidence-register.md")
+    problems = {
+        case.name: check_case.check_case(
+            case, required_files=common_files + (case4_files if case == C4 else ())
+        )
+        for case in cases
+    }
     failing = {name: issues for name, issues in problems.items() if issues}
     if failing:
         raise RuntimeError(f'Traçabilité des cas en échec : {failing}')
@@ -570,9 +577,8 @@ def write_release_checklist() -> None:
     lines = [
         '# Contrôle de publication — édition publique',
         '',
-        '**Statut : PASS.** Fichier généré par `tools/build_publication.py` à la fin d\'une construction réussie. '
-        'La première section ne rapporte que des contrôles exécutés par le générateur ; la seconde liste des '
-        'engagements vérifiés par revue humaine, que le générateur ne contrôle pas.',
+        '**État des contrôles automatiques : PASS.** Rapport produit à la fin de la construction. '
+        'La revue humaine et la décision de publication se consignent séparément pour chaque édition.',
         '',
         '## Contrôles automatiques',
         '',
@@ -590,20 +596,16 @@ def write_release_checklist() -> None:
         f'- [x] Recherche de motifs interdits ({tokens}) dans {len(public_text_files())} fichiers publics : aucune occurrence.',
         f'- [x] Empreintes SHA-256 : {len(checksum_lines)} fichiers générés vérifiés (`checksums.sha256`).',
         '',
-        '## Engagements vérifiés par revue humaine (non contrôlés par le générateur)',
+        '## Revue humaine de l’édition',
         '',
-        '- Historique Git du dépôt canonique privé non copié.',
-        '- Aucune donnée brute tierce aux droits incertains n\'est redistribuée ; voir la [revue des droits](rights-review.md).',
-        '- Case 01 : séparation commerce ≠ aéronautique ≠ qualification ≠ substitution.',
-        '- Case 02 : séparation visibilité ≠ coordination ≠ attribution ≠ impact.',
-        '- Case 03 : évaluation documentaire ; aucune trajectoire, aucun identifiant avion, aucune donnée GPSJAM ; citations OACI, IATA, UIT et intervenants de l\'atelier paraphrasées.',
-        '- Case 04 : instruit dans un espace de travail distinct, publié sous forme assainie (écarts documentés en tête du rapport) ; '
-        'aucune tentative d\'identification des personnes derrière les pseudonymes.',
-        '- Licences : code original Apache-2.0 ; contenu analytique original CC BY 4.0 ; matériaux tiers non relicenciés.',
-        '- `NOTICE.md`, `DISCLAIMER.md` et `AI_TRANSPARENCY.md` accessibles depuis le README.',
+        '- Vérifier le périmètre du snapshot, l’historique exporté et la minimisation.',
+        '- Vérifier les droits de redistribution et l’attribution des sources. Voir la [revue des droits](rights-review.md).',
+        '- Confirmer la cohérence entre conclusions, preuves et limites, pour chaque cas.',
+        '- Contrôler l’accessibilité des documents et les mentions de licence et de transparence IA.',
+        '- Consigner la décision de publication pour la version et les empreintes examinées.',
         '',
         '```text',
-        'RELEASE READINESS: PASS',
+        'TECHNICAL CHECKS: PASS',
         '```',
         '',
     ]

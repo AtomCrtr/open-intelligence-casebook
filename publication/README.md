@@ -17,4 +17,4 @@ Chaque dossier sous [`cases/`](../cases/) expose une synthèse `README.md`, un r
 
 ## Vérification d’une pull request
 
-Le [workflow de vérification](../.github/workflows/verify-publication.yml) compare le manifeste aux fichiers versionnés et analyse les SVG. Il construit ensuite les documents et vérifie les tests et empreintes sur le résultat. Cette exécution a des droits de lecture sur le dépôt. La revue de l’édition et de ses droits relève de la procédure de publication.
+Le [workflow de vérification](../.github/workflows/verify-publication.yml) compare le manifeste aux fichiers versionnés et analyse les SVG. Il construit ensuite les documents et vérifie les tests et empreintes sur le résultat. Cette exécution a des droits de lecture sur le dépôt. Le statut technique de la checklist décrit uniquement les contrôles exécutés. La revue des droits et la décision humaine se consignent séparément pour la version examinée.

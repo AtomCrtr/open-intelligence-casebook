@@ -1,7 +1,7 @@
 """Contrôle de traçabilité d'un dossier de cas (bibliothèque standard uniquement).
 
 Usage :
-    python tools/check_case.py osint/XZ-UTILS-2024 [autre_dossier ...]
+    python tools/check_case.py cases/case-04-xz-utils [autre_dossier ...]
 
 Vérifie, pour chaque dossier :
 - evidence_register.csv (si présent, format de templates/evidence_register.csv) : colonnes,
@@ -17,11 +17,15 @@ Vérifie, pour chaque dossier :
 - les niveaux de confiance utilisés appartiennent au vocabulaire du workspace
   (methodology/CONFIDENCE_LEVELS.md).
 
+Les dossiers doivent contenir au moins une pièce vérifiable. Répéter --require pour
+contrôler la présence de fichiers précis dans chaque dossier donné.
+
 Code de sortie : 0 si aucun problème, 1 sinon. Aucun accès réseau.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import re
@@ -68,13 +72,22 @@ def check_register(folder: Path, problems: list[str]) -> None:
     path = folder / "evidence_register.csv"
     if not path.exists():
         return
-    with path.open(encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        missing = [c for c in REGISTER_COLUMNS if c not in (reader.fieldnames or [])]
-        if missing:
-            problems.append(f"{path.name}: colonnes manquantes {missing}")
-            return
-        rows = list(reader)
+    rows: list[dict[str, str]] = []
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle, strict=True)
+            missing = [c for c in REGISTER_COLUMNS if c not in (reader.fieldnames or [])]
+            if missing:
+                problems.append(f"{path.name}: colonnes manquantes {missing}")
+                return
+            for row in reader:
+                if None in row or any(value is None for value in row.values()):
+                    problems.append(f"{path.name} ligne {reader.line_num}: nombre de colonnes invalide")
+                    continue
+                rows.append(row)
+    except (OSError, UnicodeError, csv.Error) as exc:
+        problems.append(f"{path.name}: CSV illisible ({exc})")
+        return
     ids = [r["evidence_id"] for r in rows]
     for row in rows:
         eid = row["evidence_id"]
@@ -106,8 +119,11 @@ def check_ledger(folder: Path, problems: list[str]) -> set[int]:
         return set()
     try:
         ledger = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         problems.append(f"{path.name}: JSON invalide ({exc})")
+        return set()
+    if not isinstance(ledger, dict):
+        problems.append(f"{path.name}: objet JSON attendu")
         return set()
     sources = ledger.get("sources")
     if not isinstance(sources, list) or not sources:
@@ -116,10 +132,13 @@ def check_ledger(folder: Path, problems: list[str]) -> set[int]:
     extracts_path = folder / "source-extracts.md"
     extracts = normalize(extracts_path.read_text(encoding="utf-8")) if extracts_path.exists() else None
     ids: list[int] = []
-    for src in sources:
+    for position, src in enumerate(sources, start=1):
+        if not isinstance(src, dict):
+            problems.append(f"{path.name} source {position}: objet attendu")
+            continue
         sid = src.get("id")
         label = f"{path.name} source {sid}"
-        if not isinstance(sid, int):
+        if type(sid) is not int:
             problems.append(f"{label}: id entier manquant")
             continue
         ids.append(sid)
@@ -131,13 +150,19 @@ def check_ledger(folder: Path, problems: list[str]) -> set[int]:
             date.fromisoformat(str(src.get("accessed", "")))
         except ValueError:
             problems.append(f"{label}: date 'accessed' non ISO (AAAA-MM-JJ)")
-        quotes = src.get("quotes") or []
-        if not quotes:
-            problems.append(f"{label}: aucune citation")
-        for quote in quotes:
-            text = str(quote.get("text", ""))
+        quotes = src.get("quotes")
+        if not isinstance(quotes, list) or not quotes:
+            problems.append(f"{label}: liste de citations absente ou invalide")
+            continue
+        for position, quote in enumerate(quotes, start=1):
+            text = quote.get("text") if isinstance(quote, dict) else None
+            if not isinstance(text, str) or not normalize(text):
+                problems.append(f"{label} citation {position}: texte de citation non vide attendu")
+                continue
             if extracts is not None and normalize(text) not in extracts:
-                problems.append(f"{label}: citation absente de source-extracts.md : « {text[:60]}… »")
+                problems.append(
+                    f"{label}: citation absente de source-extracts.md : « {text[:60]}… »"
+                )
     dupes = sorted({i for i in ids if ids.count(i) > 1})
     if dupes:
         problems.append(f"{path.name}: identifiants dupliqués {dupes}")
@@ -170,10 +195,20 @@ def check_markdown(folder: Path, ledger_ids: set[int], problems: list[str]) -> N
             problems.append(f"citations-ledger.json: sources jamais citées {orphan}")
 
 
-def check_case(folder: Path) -> list[str]:
-    problems: list[str] = []
+def check_case(folder: Path, *, required_files: tuple[str, ...] = ()) -> list[str]:
     if not folder.is_dir():
         return [f"{folder}: dossier introuvable"]
+    problems = [
+        f"{name}: fichier requis manquant"
+        for name in required_files
+        if not (folder / name).is_file()
+    ]
+    if not (
+        any(path.is_file() for path in folder.glob("*.md"))
+        or any((folder / name).exists() for name in ("evidence_register.csv", "citations-ledger.json"))
+    ):
+        problems.append("aucun document Markdown, registre de preuves ou ledger de citations")
+        return problems
     ids = check_ledger(folder, problems)
     check_register(folder, problems)
     check_markdown(folder, ids, problems)
@@ -184,10 +219,14 @@ def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__)
         return 2
+    parser = argparse.ArgumentParser(description="Contrôle local de traçabilité")
+    parser.add_argument("--require", action="append", default=[], metavar="FICHIER")
+    parser.add_argument("folders", nargs="+", type=Path)
+    args = parser.parse_args(argv)
+    required_files = tuple(args.require)
     status = 0
-    for arg in argv:
-        folder = Path(arg)
-        problems = check_case(folder)
+    for folder in args.folders:
+        problems = check_case(folder, required_files=required_files)
         if problems:
             status = 1
             print(f"FAIL {folder}")
