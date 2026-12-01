@@ -74,13 +74,32 @@ def test_checksum_manifest_includes_case4_and_reading_guide(tmp_path, monkeypatc
         monkeypatch.setattr(builder, f'C{number}', case)
     (tmp_path / 'READING_GUIDE.pdf').write_bytes(b'guide fixture')
     (tmp_path / 'BEGINNER_READING_TEST.pdf').write_bytes(b'test fixture')
+    manifest_path = publication / 'public-manifest.csv'
+    with manifest_path.open('w', encoding='utf-8', newline='') as handle:
+        writer = csv.writer(handle, lineterminator='\n')
+        writer.writerow(['path', 'class', 'publication_rule'])
+        for path in sorted(tmp_path.rglob('*')):
+            if path.is_file() and path != manifest_path:
+                kind = 'generated_report' if path.suffix == '.pdf' else 'derived_data'
+                writer.writerow([path.relative_to(tmp_path).as_posix(), kind, 'test_fixture'])
+    initial_manifest = manifest_path.read_bytes()
+    drafts = [
+        tmp_path / 'notes-locales.md',
+        builder.C1 / 'data/brouillon.csv',
+        builder.C2 / 'figures/brouillon.svg',
+    ]
+    for draft in drafts:
+        draft.write_text('brouillon sans publication', encoding='utf-8')
     builder.write_publication_files()
+    assert manifest_path.read_bytes() == initial_manifest
+    assert not set(drafts).intersection(builder.public_text_files())
     paths = {
         line.split('  ', 1)[1]
         for line in (publication / 'checksums.sha256').read_text(encoding='utf-8').splitlines()
     }
     assert 'cases/case-04-xz-utils/report.pdf' in paths
     assert 'READING_GUIDE.pdf' in paths
+    assert not paths.intersection(draft.relative_to(tmp_path).as_posix() for draft in drafts)
     with (publication / 'public-manifest.csv').open(encoding='utf-8') as handle:
         manifest = {row['path']: row for row in csv.DictReader(handle)}
     assert manifest['READING_GUIDE.pdf']['class'] == 'generated_report'

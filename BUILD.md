@@ -7,7 +7,8 @@
 - `tools/report.html` et `tools/report.css` définissent le sommaire, les signets, la pagination et la présentation commune des six PDF.
 - `data/key_metrics.csv` porte les métriques publiées.
 - `provenance.csv` porte les liens publics affirmation-source et les lignées informationnelles.
-- `tools/build_publication.py` génère les figures, les PDF, les checksums, le manifeste et la checklist de publication (dérivée des contrôles exécutés).
+- [`publication/public-manifest.csv`](publication/public-manifest.csv) définit le périmètre versionné de l’édition. Ajouter ou retirer les entrées avec les fichiers correspondants.
+- `tools/build_publication.py` produit les figures, les PDF, les empreintes des artefacts déclarés et la checklist technique.
 
 Le texte analytique ne doit pas être recopié dans le générateur PDF.
 
@@ -27,7 +28,7 @@ python -m pip install \
 
 ## Construire et contrôler
 
-Depuis un clone Git, `python tools/check_public_inventory.py` vérifie la concordance du manifeste avec les fichiers versionnés et la structure des SVG. Lorsqu’un fichier entre dans la livraison, ajouter sa ligne dans le manifeste. Le [workflow de pull request](.github/workflows/verify-publication.yml) vérifie cet inventaire avant construction.
+Depuis un clone Git, `python tools/check_public_inventory.py` vérifie la concordance du manifeste avec les fichiers versionnés et la structure des SVG. Le générateur lit cet inventaire pour les empreintes et les contrôles de contenu. Les fichiers de travail absents de la liste sont exclus de ce calcul. Lorsqu’un fichier entre dans la livraison, ajouter sa ligne dans le manifeste. Le [workflow de pull request](.github/workflows/verify-publication.yml) vérifie cet inventaire avant construction.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python -m pytest tests -q -p no:cacheprovider

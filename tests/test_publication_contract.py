@@ -130,7 +130,7 @@ def test_writable_ci_pins_upload_action_and_scopes_token():
     )
     commit_section = workflow.split("- name: Commit publication package", 1)[1]
     assert commit_section.index("python tools/build_publication.py") < commit_section.index(
-        "git add --"
+        "git add --update --"
     )
     assert "publication/release-checklist.md" in commit_section
 
