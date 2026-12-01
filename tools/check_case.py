@@ -9,7 +9,8 @@ Vérifie, pour chaque dossier :
   référence aux preuves sources pour tout élément Derived ;
 - citations-ledger.json : schéma (id, url https, title, accessed ISO, quotes non vides),
   identifiants uniques ;
-- chaque citation du ledger figure mot pour mot dans source-extracts.md (si présent) ;
+- chaque citation du ledger figure mot pour mot dans sa section S- ou SRC- de
+  source-extracts.md (recherche globale pour un ancien fichier sans sections numérotées) ;
 - chaque référence [n] des fichiers Markdown existe dans le ledger, et chaque source
   du ledger est citée au moins une fois ;
 - aucun identifiant de ligne de tableau (F-, E-, S-, H-, KJ-, C-) n'est dupliqué
@@ -113,6 +114,17 @@ def check_register(folder: Path, problems: list[str]) -> None:
         problems.append(f"{path.name}: identifiants dupliqués {dupes}")
 
 
+def source_sections(extracts: str) -> dict[int, list[str]]:
+    """Index numbered source sections, including later additions under the same ID."""
+    sections: dict[int, list[str]] = {}
+    parts = re.split(r"^#{1,2}[ \t]+([^\r\n]*)\r?$", extracts, flags=re.MULTILINE)
+    for heading, block in zip(parts[1::2], parts[2::2], strict=True):
+        match = re.match(r"^(?:S|SRC)-(\d+)\b", heading)
+        if match:
+            sections.setdefault(int(match[1]), []).append(normalize(block))
+    return sections
+
+
 def check_ledger(folder: Path, problems: list[str]) -> set[int]:
     path = folder / "citations-ledger.json"
     if not path.exists():
@@ -130,7 +142,9 @@ def check_ledger(folder: Path, problems: list[str]) -> set[int]:
         problems.append(f"{path.name}: liste 'sources' absente ou vide")
         return set()
     extracts_path = folder / "source-extracts.md"
-    extracts = normalize(extracts_path.read_text(encoding="utf-8")) if extracts_path.exists() else None
+    extracts = extracts_path.read_text(encoding="utf-8") if extracts_path.exists() else None
+    sections = source_sections(extracts) if extracts is not None else {}
+    legacy_extracts = [normalize(extracts)] if extracts is not None and not sections else []
     ids: list[int] = []
     for position, src in enumerate(sources, start=1):
         if not isinstance(src, dict):
@@ -154,15 +168,18 @@ def check_ledger(folder: Path, problems: list[str]) -> set[int]:
         if not isinstance(quotes, list) or not quotes:
             problems.append(f"{label}: liste de citations absente ou invalide")
             continue
+        passages = sections.get(sid, legacy_extracts)
         for position, quote in enumerate(quotes, start=1):
-            text = quote.get("text") if isinstance(quote, dict) else None
-            if not isinstance(text, str) or not normalize(text):
+            quote_text = quote.get("text") if isinstance(quote, dict) else None
+            normalized = normalize(quote_text) if isinstance(quote_text, str) else ""
+            if not normalized:
                 problems.append(f"{label} citation {position}: texte de citation non vide attendu")
                 continue
-            if extracts is not None and normalize(text) not in extracts:
-                problems.append(
-                    f"{label}: citation absente de source-extracts.md : « {text[:60]}… »"
-                )
+            if extracts is not None and not any(normalized in block for block in passages):
+                expected = extracts_path.name
+                if sections:
+                    expected += f", section S-{sid:03d}"
+                problems.append(f"{label}: citation absente de {expected} : « {normalized[:60]}… »")
     dupes = sorted({i for i in ids if ids.count(i) > 1})
     if dupes:
         problems.append(f"{path.name}: identifiants dupliqués {dupes}")
