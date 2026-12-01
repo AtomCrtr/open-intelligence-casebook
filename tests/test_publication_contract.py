@@ -133,6 +133,8 @@ def test_writable_ci_pins_upload_action_and_scopes_token():
         "git add --update --"
     )
     assert "publication/release-checklist.md" in commit_section
+    for case in ("case-01-titanium", "case-02-portal-kombat", "case-03-gnss-interference"):
+        assert f"'cases/{case}/figures/*.svg'" in commit_section
 
 
 def test_changed_timeline_svg_has_no_trailing_whitespace():

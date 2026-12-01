@@ -210,12 +210,12 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add --update -- \
             cases/case-01-titanium/data/key_metrics.csv \
-            cases/case-01-titanium/figures/*.svg \
+            'cases/case-01-titanium/figures/*.svg' \
             cases/case-01-titanium/report.pdf \
             cases/case-02-portal-kombat/data/key_metrics.csv \
-            cases/case-02-portal-kombat/figures/*.svg \
+            'cases/case-02-portal-kombat/figures/*.svg' \
             cases/case-02-portal-kombat/report.pdf \
-            cases/case-03-gnss-interference/figures/*.svg \
+            'cases/case-03-gnss-interference/figures/*.svg' \
             cases/case-03-gnss-interference/report.pdf \
             cases/case-04-xz-utils/report.pdf \
             READING_GUIDE.pdf \
