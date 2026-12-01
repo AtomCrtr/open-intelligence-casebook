@@ -64,6 +64,8 @@ Le [questionnaire débutant](BEGINNER_READING_TEST.md) est disponible [en PDF](B
 
 ## Publication responsable
 
+Le [guide de vérification de l’édition](publication/README.md) regroupe l’inventaire, les empreintes, les droits et les contrôles de construction.
+
 Les éditions publiques sont préparées selon les droits de redistribution et le périmètre de chaque étude. Consulter la [revue des droits](publication/rights-review.md), le [guide de contribution](CONTRIBUTING.md) et l'[avertissement](DISCLAIMER.md).
 
 ## Réutilisation
