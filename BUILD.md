@@ -27,6 +27,8 @@ python -m pip install \
 
 ## Construire et contrôler
 
+Depuis un clone Git, `python tools/check_public_inventory.py` vérifie la concordance du manifeste avec les fichiers versionnés et la structure des SVG. Lorsqu’un fichier entre dans la livraison, ajouter sa ligne dans le manifeste. Le [workflow de pull request](.github/workflows/verify-publication.yml) vérifie cet inventaire avant construction.
+
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python -m pytest tests -q -p no:cacheprovider
 python tools/build_publication.py

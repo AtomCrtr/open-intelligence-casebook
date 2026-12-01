@@ -1,0 +1,20 @@
+# Vérifier l’édition publique
+
+Cette page donne les points d’entrée de la livraison. Pour lire une étude, revenir au [catalogue](../README.md#les-casebooks).
+
+| Besoin | Document |
+|---|---|
+| Connaître les fichiers livrés et leurs règles de publication | [Manifeste public](public-manifest.csv) |
+| Vérifier les empreintes des données, figures et PDF couverts | [Empreintes SHA‑256](checksums.sha256) |
+| Consulter les contrôles exécutés sur la livraison | [Checklist technique et engagements de publication](release-checklist.md) |
+| Vérifier les droits de redistribution | [Revue des droits](rights-review.md) |
+| Refaire les PDF et les contrôles | [Guide de construction](../BUILD.md) |
+| Recalculer des résultats sélectionnés | [Parcours Titane](../cases/case-01-titanium/REPRODUCE.md) · [Parcours Portal Kombat](../cases/case-02-portal-kombat/REPRODUCE.md) |
+
+## Organisation des cas publiés
+
+Chaque dossier sous [`cases/`](../cases/) expose une synthèse `README.md`, un rapport `report.md` et son PDF, ainsi qu’une carte des preuves, les sources et une table de provenance. Les dossiers Titane et Portal Kombat comprennent aussi un parcours de reproduction. La [méthode d’analyse](../methodology/analytical-cycle.md) explique la relation entre synthèse, preuve et confiance.
+
+## Vérification d’une pull request
+
+Le [workflow de vérification](../.github/workflows/verify-publication.yml) compare le manifeste aux fichiers versionnés et analyse les SVG. Il construit ensuite les documents et vérifie les tests et empreintes sur le résultat. Cette exécution a des droits de lecture sur le dépôt. La revue de l’édition et de ses droits relève de la procédure de publication.

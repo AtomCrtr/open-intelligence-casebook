@@ -10,7 +10,7 @@
 - [x] Case 04 : aucune URL d'avatar ni section interne d'évaluation dans les fichiers publiés.
 - [x] Figures SVG : 12 fichiers analysés sans erreur.
 - [x] PDF : Case 01 (17 pages, 27 liens web), Case 02 (16 pages, 32 liens web), Case 03 (14 pages, 33 liens web), Case 04 (30 pages, 49 liens web), guide de lecture (7 pages, 14 liens web), test débutant (3 pages, 1 liens web) ; format A4, texte sélectionnable, titre conforme, aucun lien `file://` ni lien vers un fichier local.
-- [x] Recherche de motifs interdits (`/mnt/data/`, `C:\Users\`, `file://`, `private-user-images.githubusercontent.com`) dans 45 fichiers publics : aucune occurrence.
+- [x] Recherche de motifs interdits (`/mnt/data/`, `C:\Users\`, `file://`, `private-user-images.githubusercontent.com`) dans 46 fichiers publics : aucune occurrence.
 - [x] Empreintes SHA-256 : 29 fichiers générés vérifiés (`checksums.sha256`).
 
 ## Engagements vérifiés par revue humaine (non contrôlés par le générateur)
