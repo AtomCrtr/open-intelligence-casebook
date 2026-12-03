@@ -7,7 +7,9 @@
 
 Quatre études en sources ouvertes, en français. Chaque étude pose une question, explique ce que les sources permettent d'établir et indique ce qui reste incertain.
 
-**Première visite ?** Le guide présente les sujets et le vocabulaire en quelques minutes. [Lire le guide](READING_GUIDE.md) · [Guide PDF](READING_GUIDE.pdf)
+Pour une première visite, le guide présente les sujets et le vocabulaire en quelques minutes. Pour une étude précise, le catalogue donne accès à sa synthèse, à son PDF et à sa carte des preuves.
+
+[Guide de lecture](READING_GUIDE.md) · [Guide PDF](READING_GUIDE.pdf) · [Catalogue des études](#les-casebooks) · [Vérifier l’édition](publication/README.md)
 
 ## Les casebooks
 
