@@ -15,7 +15,7 @@ import tempfile
 os.environ.setdefault('SOURCE_DATE_EPOCH', '1788048000')
 
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 import fitz
 import matplotlib.pyplot as plt
@@ -306,9 +306,9 @@ def build_pdf(case_dir: Path, title: str, keywords: str, stem: str = 'report') -
         parts = urlsplit(target)
         if parts.scheme or parts.netloc or target.startswith('#'):
             return match.group(0)
-        path = (case_dir / parts.path).resolve().relative_to(ROOT.resolve()).as_posix()
-        suffix = f'#{parts.fragment}' if parts.fragment else ''
-        return f'{match.group(1)}({REPO_URL}/blob/main/{quote(path)}{suffix})'
+        path = (case_dir / unquote(parts.path)).resolve().relative_to(ROOT.resolve()).as_posix()
+        suffix = urlunsplit(('', '', quote(path), parts.query, parts.fragment))
+        return f'{match.group(1)}({REPO_URL}/blob/main/{suffix})'
 
     # Evidence links must work after download; images stay local for PDF embedding.
     source = re.sub(r'(?<!!)(\[[^\]\n]*\])\(([^)\s]+)\)', public_link, source)
@@ -391,6 +391,38 @@ def build_pdf(case_dir: Path, title: str, keywords: str, stem: str = 'report') -
         validate_text_layer(out)
 
 
+def validate_pdf_repository_links(links: list[dict], declared: set[str]) -> None:
+    prefix = f'{REPO_URL}/blob/main/'
+    prefix_path = urlsplit(prefix).path
+    invalid = set()
+    for link in links:
+        uri = link.get('uri') or ''
+        if uri.startswith(prefix):
+            target = unquote(urlsplit(uri).path.removeprefix(prefix_path))
+            if target not in declared:
+                invalid.add(target)
+    if invalid:
+        raise RuntimeError(f'Liens PDF vers des fichiers hors manifeste : {", ".join(sorted(invalid))}')
+
+
+def validate_pdf_internal_links(doc: fitz.Document, links: list[dict]) -> None:
+    destinations = doc.resolve_names()
+    for link in links:
+        if link['kind'] not in {fitz.LINK_GOTO, fitz.LINK_NAMED}:
+            continue
+        page = link.get('page', -1)
+        if page < 0 and link['kind'] == fitz.LINK_NAMED:
+            # The annotation's PDF string preserves accented names in MuPDF.
+            kind, name = doc.xref_get_key(link['xref'], 'Dest')
+            if kind == 'null':
+                kind, name = doc.xref_get_key(link['xref'], 'A/D')
+            if kind == 'name':
+                name = name.removeprefix('/')
+            page = destinations.get(name, {}).get('page', -1)
+        if not 0 <= page < len(doc):
+            raise RuntimeError(f'{doc.name}: destination interne PDF introuvable (xref {link["xref"]})')
+
+
 def validate_pdf(path: Path, expected_title: str, min_pages: int = 8,
                  min_text: int = 10000, min_links: int = 8) -> None:
     validate_text_layer(path)
@@ -404,6 +436,8 @@ def validate_pdf(path: Path, expected_title: str, min_pages: int = 8,
     bad = [x for x in links if (x.get('uri') or '').lower().startswith('file:')]
     if bad: raise RuntimeError(f'{path}: liens file:// détectés')
     if [x for x in links if x.get('kind') == fitz.LINK_LAUNCH]: raise RuntimeError(f'{path}: liens vers des fichiers locaux détectés')
+    validate_pdf_repository_links(links, read_manifest(ROOT))
+    validate_pdf_internal_links(doc, links)
     if len([x for x in links if x.get('uri')]) < min_links: raise RuntimeError(f'{path}: trop peu de liens sources')
     if doc.metadata.get('title') != expected_title: raise RuntimeError(f'{path}: métadonnée titre incorrecte')
     doc.close()

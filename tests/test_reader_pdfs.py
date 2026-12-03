@@ -26,8 +26,8 @@ def test_pdf_keeps_evidence_links_on_public_github_and_local_headings_internal(t
         '# Comprendre\n\n'
         '[Extraits](source-extracts.md) · [Citations](citations-ledger.json) · '
         '[Registre](evidence-register.md) · [Transparence](../../AI_TRANSPARENCY.md) · '
-        '[Section](#limites)\n\n'
-        '# Limites\n\nUn lien de preuve doit rester utilisable hors de la machine de construction.\n\n'
+        '[Section](#périmètre) · [Données](annexe%20d%C3%A9taill%C3%A9e.csv?raw=1#ligne)\n\n'
+        '# Périmètre\n\nUn lien de preuve doit rester utilisable hors de la machine de construction.\n\n'
         'La confiance finale repose sur des faits vérifiés.\n\n'
         '**Titane : faits vérifiés et limites.**\n\n'
         '![Figure locale](figures/sample.png)\n',
@@ -42,11 +42,12 @@ def test_pdf_keeps_evidence_links_on_public_github_and_local_headings_internal(t
         assert 'https://github.com/AtomCrtr/open-intelligence-casebook/blob/main/cases/case-04-xz-utils/citations-ledger.json' in urls
         assert 'https://github.com/AtomCrtr/open-intelligence-casebook/blob/main/cases/case-04-xz-utils/evidence-register.md' in urls
         assert 'https://github.com/AtomCrtr/open-intelligence-casebook/blob/main/AI_TRANSPARENCY.md' in urls
+        assert f'{builder.REPO_URL}/blob/main/cases/case-04-xz-utils/annexe%20d%C3%A9taill%C3%A9e.csv?raw=1#ligne' in urls
         assert not any(link['kind'] == fitz.LINK_LAUNCH for link in links)
         internal = [link for link in links if link['kind'] in {fitz.LINK_GOTO, fitz.LINK_NAMED}]
         assert internal
-        assert all(0 <= link.get('page', -1) < len(doc) for link in internal)
-        assert doc.resolve_link('#limites')[0] >= 0
+        builder.validate_pdf_internal_links(doc, internal)
+        assert doc.resolve_link('#périmètre')[0] >= 0
         assert doc.get_toc(), 'Le lecteur doit pouvoir naviguer par les signets PDF.'
         assert any(page.get_image_info() for page in doc), 'Les figures doivent rester intégrées au PDF.'
         text = ' '.join(' '.join(page.get_text().split()) for page in doc)
@@ -54,6 +55,16 @@ def test_pdf_keeps_evidence_links_on_public_github_and_local_headings_internal(t
         assert 'Essai de lecture' in text
         assert 'Titane : faits vérifiés et limites.' in text
         assert not [c for c in text if ord(c) < 32 and c not in '\n\r\t']
+
+
+def test_pdf_repository_links_must_point_to_declared_files():
+    links = [
+        {'uri': f'{builder.REPO_URL}/blob/main/annexe%20preuve.md?raw=1#preuve'},
+        {'uri': 'https://example.org/source'},
+    ]
+    builder.validate_pdf_repository_links(links, {'annexe preuve.md'})
+    with pytest.raises(RuntimeError, match='annexe preuve.md'):
+        builder.validate_pdf_repository_links(links, {'autre.md'})
 
 
 def test_checksum_manifest_includes_case4_and_reading_guide(tmp_path, monkeypatch):
