@@ -38,6 +38,8 @@ sha256sum -c publication/checksums.sha256
 
 Le générateur produit les quatre rapports, `READING_GUIDE.pdf` et `BEGINNER_READING_TEST.pdf`. Il valide notamment le format A4, le texte sélectionnable sans caractères de contrôle invalides, les liens publics, les métadonnées PDF, le schéma de provenance et les checksums.
 
+Les liens PDF vers les fichiers de la branche publique `main` doivent correspondre à une entrée du [manifeste](publication/public-manifest.csv). Le contrôle vérifie aussi les destinations internes des PDF. Les URL de sources externes ne sont pas contactées pendant la construction.
+
 Pour contrôler la reproductibilité binaire, exécuter deux constructions successives et comparer les empreintes des quatre rapports PDF, du guide et du questionnaire. La CI Linux reste l'environnement de publication de référence.
 
 ## Solution locale Windows
