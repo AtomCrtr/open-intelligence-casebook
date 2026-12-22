@@ -921,7 +921,7 @@ Les cellules « — » ne sont pas renseignées par les sources retenues. Une ab
 ### Conclusions les moins solides
 
 - L’attribution à un acteur étatique ou à une personne réelle est la partie la moins solide ; elle reste LOW et n’est pas retenue comme finding établi.
-- La date exacte de la première découverte est ambiguë entre les formulations du 28 et du 29 mars.
+- La date de la première observation des symptômes reste inconnue. Les dates du 28 mars (notification privée) et du 29 mars (divulgation publique) sont réconciliées dans C-001.
 - L’exploitation réelle à grande échelle n’est pas démontrée par les sources collectées.
 
 ### Affirmations dépendant d’une seule source
