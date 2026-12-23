@@ -26,6 +26,8 @@ lang: fr-FR
 
 **Pour vérifier.** Voir les [sources](sources.md), la [carte des preuves](evidence-map.md) et les résultats détaillés après le sommaire. La révision du 14 novembre 2026 améliore la présentation ; elle n’actualise pas les données.
 
+> **Mise à jour du 23 décembre 2026.** Le 15 juillet 2025, le Conseil de l'Union européenne a sanctionné TigerWeb et son fondateur. Selon le [règlement d'exécution (UE) 2025/1444](http://data.europa.eu/eli/reg_impl/2025/1444/oj), l'entreprise gère le projet « Portal Kombat » et participe à des actions attribuables au gouvernement russe. Cette édition aurait dû le signaler. Il s'agit de la position officielle de l'Union ; les motifs publiés n'exposent pas les preuves. Les conclusions de ce casebook, tirées de ses propres données, ne changent pas.
+
 <!-- READER_SUMMARY_END -->
 
 # Repères de lecture
