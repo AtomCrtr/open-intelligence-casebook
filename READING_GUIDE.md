@@ -112,7 +112,7 @@ Les sources tierces conservent leurs droits. Certaines sont seulement liées et 
 
 # Prochain sujet en préparation : Rotterdam
 
-**Statut : pilote privé préparé, dix décisions non encore codées.** La question est : **que permettent d’établir les décisions pénales publiées entre 2019 et 2025 sur les rôles internes et les actes examinés en lien avec l’importation de cocaïne au port de Rotterdam ?** La période désigne la date des décisions, qui peut différer de celle des faits et de leur publication.
+**Statut : pilote privé en cours, huit décisions codées sur dix.** La question est : **que permettent d’établir les décisions pénales publiées entre 2019 et 2025 sur les rôles internes et les actes examinés en lien avec l’importation de cocaïne au port de Rotterdam ?** La période désigne la date des décisions, qui peut différer de celle des faits et de leur publication.
 
 Le protocole prévoit un registre de recherche, une grille versionnée et un échantillon contrasté de dix décisions. Les condamnations, acquittements et issues mixtes sont admissibles. Chaque valeur doit renvoyer à un passage en néerlandais, à sa traduction et à la voix qui s’exprime : parquet, défense ou tribunal. Un acte retenu doit être appuyé par les faits déclarés prouvés par le tribunal.
 

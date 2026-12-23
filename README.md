@@ -62,7 +62,7 @@ Consulter [l'affirmation C2-PUB-001 et ses sources](cases/case-02-portal-kombat/
 
 ## Tester la lecture
 
-Le [questionnaire débutant](BEGINNER_READING_TEST.md) est disponible [en PDF](BEGINNER_READING_TEST.pdf). Le [guide de découverte](READING_GUIDE.md#prochain-sujet-en-préparation--rotterdam) présente aussi le pilote Rotterdam, dont les dix décisions restent à coder.
+Le [questionnaire débutant](BEGINNER_READING_TEST.md) est disponible [en PDF](BEGINNER_READING_TEST.pdf). Le [guide de découverte](READING_GUIDE.md#prochain-sujet-en-préparation--rotterdam) présente aussi le pilote Rotterdam, en cours : huit décisions sur dix sont codées.
 
 ## Publication responsable
 
