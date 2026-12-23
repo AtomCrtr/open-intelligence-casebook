@@ -23,7 +23,7 @@ Ces interventions n’établissent aucune lecture personnelle, aucun recalcul au
 
 La propriétaire a défini ses objectifs professionnels, demandé les audits et corrections, discuté les orientations et fusionné les changements proposés. Le détail de son travail autonome par cas reste à compléter par elle : dates, tâches effectuées, exemples vérifiés et traitements qu’elle sait refaire. Une fusion ou une approbation éditoriale ne documente pas à elle seule une vérification de chaque source.
 
-Pour le futur pilote Rotterdam, l’assistant prépare le protocole, les fichiers vides et les outils. Le codage des dix décisions, les contrôles de traduction et le recodage à une semaine d’intervalle sont **prévus, pas réalisés**. Ils doivent être attribués à la personne qui les effectuera et accompagnés de leurs traces.
+Pour le pilote Rotterdam, l’assistant a préparé le protocole, les outils et un premier codage de huit décisions, validé par la propriétaire. Le codage de deux décisions par la propriétaire, les contrôles de traduction et le recodage à une semaine d’intervalle restent à réaliser. Chaque étape doit être attribuée à la personne qui l’effectue et accompagnée de ses traces.
 
 ## Règles de preuve et de revue
 
