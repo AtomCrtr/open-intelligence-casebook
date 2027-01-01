@@ -13,7 +13,7 @@ reading-guide: true
 
 **Le renseignement**, ici, est une analyse qui aide à comprendre une situation et à décider. On part d’une question, on vérifie les informations, puis on explique ce qui est établi et ce qui reste incertain.
 
-**Les quatre cas utilisent des sources réelles.** Titane étudie des échanges commerciaux ; Portal Kombat des liens entre sites ; GNSS des documents sur la navigation aérienne ; XZ Utils une compromission logicielle. Ils montrent des compétences utiles à l’analyse, sans constituer quatre enquêtes criminelles.
+**Les quatre cas utilisent des sources réelles.** Titane étudie des échanges commerciaux ; Portal Kombat des liens entre sites ; GNSS des documents sur la navigation aérienne ; XZ Utils une compromission logicielle. Ils montrent des compétences utiles à l’analyse, sans constituer quatre enquêtes criminelles. Un cinquième dossier, NetSupport, est un **exercice** : il analyse une capture réseau d’entraînement, avec une entreprise et une personne de scénario.
 
 **Pour commencer**, choisissez un rapport et lisez sa synthèse juste après la couverture. Essayez ensuite d’expliquer sa question, son résultat et sa principale limite avec vos mots. Les sources et les détails permettent de vérifier votre compréhension.
 
@@ -26,7 +26,7 @@ reading-guide: true
 
 # Commencer ici
 
-Un **casebook** est un dossier d'étude : il pose une question, rassemble des informations, compare des explications et présente une réponse avec ses limites. Ce portfolio contient quatre éditions publiées, dont les revues restent ouvertes. Elles servent à apprendre et à montrer une méthode d'analyse.
+Un **casebook** est un dossier d'étude : il pose une question, rassemble des informations, compare des explications et présente une réponse avec ses limites. Ce portfolio contient quatre études publiées et un exercice d’investigation réseau, dont les revues restent ouvertes. Elles servent à apprendre et à montrer une méthode d'analyse.
 
 **Parcours conseillé :** lire ce guide, choisir un sujet dans le tableau, puis lire l'introduction du rapport. Les sources et les tableaux détaillés permettent ensuite de vérifier le raisonnement. Chaque étude existe en Markdown, lisible sur GitHub, et en PDF, téléchargeable et imprimable.
 
@@ -38,6 +38,7 @@ Un **casebook** est un dossier d'étude : il pose une question, rassemble des in
 | Portal Kombat | Terminée et publiée | Le contrôle du réseau et son effet sur les opinions ne sont pas démontrés par l'étude. |
 | GNSS | Terminée et publiée comme étude documentaire | La couche de mesures propres à partir de trajectoires et de données GPSJAM n'a pas été réalisée. |
 | XZ Utils | Terminée et publiée | L'identité réelle des auteurs et une exploitation réelle restent non établies. |
+| NetSupport (exercice) | Terminé, réponses comparées au corrigé | L'origine de l'infection n'est pas visible dans la capture. |
 
 **Terminé signifie : une réponse livrée pour une question et un périmètre définis.** Cela ne signifie pas que toutes les inconnues ont disparu, que le sujet est clos pour toujours ou que les résultats sont actualisés en continu. Les dates des données et des sources restent celles indiquées dans chaque rapport. L'harmonisation éditoriale du 14 novembre 2026 n'est pas une nouvelle collecte.
 
@@ -49,6 +50,7 @@ Un **casebook** est un dossier d'étude : il pose une question, rassemble des in
 | Comment étudier un réseau et vérifier ses liens | [Portal Kombat](cases/case-02-portal-kombat/README.md) | [Rapport Portal Kombat](cases/case-02-portal-kombat/report.pdf) |
 | Comment raisonner quand les mesures sont incomplètes | [GNSS](cases/case-03-gnss-interference/README.md) | [Rapport GNSS](cases/case-03-gnss-interference/report.pdf) |
 | Comment reconstituer une séquence à partir de sources publiques | [XZ Utils](cases/case-04-xz-utils/README.md) | [Rapport XZ Utils](cases/case-04-xz-utils/report.pdf) |
+| Comment passer d'une alerte réseau à un constat vérifiable | [NetSupport](cases/case-05-netsupport/README.md) | [Rapport NetSupport](cases/case-05-netsupport/report.pdf) |
 
 # Qu'est-ce que le renseignement ?
 

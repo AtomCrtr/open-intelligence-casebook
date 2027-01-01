@@ -203,6 +203,20 @@ def test_case3_documentary_edition_contract():
     assert "ongoing without interruption" not in report
 
 
+def test_case5_is_an_exercise_and_ships_no_third_party_file():
+    case5 = ROOT / "cases" / "case-05-netsupport"
+    allowed = {".md", ".csv", ".svg", ".py", ".pdf"}
+    files = [p for p in case5.rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    assert not [p.name for p in files if p.suffix not in allowed]
+    assert [p.name for p in files if p.suffix == ".pdf"] == ["report.pdf"]
+    for name in ("README.md", "report.md"):
+        assert "exercice" in (case5 / name).read_text(encoding="utf-8").lower()
+    events = [row["evenement"] for row in rows(case5 / "data" / "chronologie.csv")]
+    assert any("264 requêtes" in event for event in events)
+    workflow = (ROOT / ".github" / "workflows" / "build-publication.yml").read_text(encoding="utf-8")
+    assert "cases/case-05-netsupport/report.pdf" in workflow.split("- name: Commit publication package", 1)[1]
+
+
 def test_empty_case_and_required_pieces_are_reported(tmp_path):
     assert any("aucun document" in p for p in check_case.check_case(tmp_path))
     (tmp_path / "README.md").write_text("# Présentation\n", encoding="utf-8")

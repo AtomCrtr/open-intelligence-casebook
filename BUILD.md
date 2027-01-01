@@ -4,7 +4,7 @@
 
 - Chaque `cases/case-*/report.md` porte le texte de son rapport ; `READING_GUIDE.md` porte le guide de découverte.
 - Les introductions expliquent les sujets ; les corps analytiques, sources et niveaux de confiance restent distincts de cette clarification éditoriale.
-- `tools/report.html` et `tools/report.css` définissent le sommaire, les signets, la pagination et la présentation commune des six PDF.
+- `tools/report.html` et `tools/report.css` définissent le sommaire, les signets, la pagination et la présentation commune des sept PDF.
 - `data/key_metrics.csv` porte les métriques publiées.
 - `provenance.csv` porte les liens publics affirmation-source et les lignées informationnelles.
 - [`publication/public-manifest.csv`](publication/public-manifest.csv) définit le périmètre versionné de l’édition. Ajouter ou retirer les entrées avec les fichiers correspondants.
@@ -36,11 +36,11 @@ python tools/build_publication.py
 sha256sum -c publication/checksums.sha256
 ```
 
-Le générateur produit les quatre rapports, `READING_GUIDE.pdf` et `BEGINNER_READING_TEST.pdf`. Il valide notamment le format A4, le texte sélectionnable sans caractères de contrôle invalides, les liens publics, les métadonnées PDF, le schéma de provenance et les checksums.
+Le générateur produit les cinq rapports, `READING_GUIDE.pdf` et `BEGINNER_READING_TEST.pdf`. Il valide notamment le format A4, le texte sélectionnable sans caractères de contrôle invalides, les liens publics, les métadonnées PDF, le schéma de provenance et les checksums.
 
 Les liens PDF vers les fichiers de la branche publique `main` doivent correspondre à une entrée du [manifeste](publication/public-manifest.csv). Le contrôle vérifie aussi les destinations internes des PDF. Les URL de sources externes ne sont pas contactées pendant la construction.
 
-Pour contrôler la reproductibilité binaire, exécuter deux constructions successives et comparer les empreintes des quatre rapports PDF, du guide et du questionnaire. La CI Linux reste l'environnement de publication de référence.
+Pour contrôler la reproductibilité binaire, exécuter deux constructions successives et comparer les empreintes des cinq rapports PDF, du guide et du questionnaire. La CI Linux reste l'environnement de publication de référence.
 
 ## Solution locale Windows
 

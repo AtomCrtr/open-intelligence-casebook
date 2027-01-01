@@ -5,7 +5,7 @@
 
 # Open Intelligence Casebook
 
-Quatre études en sources ouvertes, en français. Chaque étude pose une question, explique ce que les sources permettent d'établir et indique ce qui reste incertain.
+Quatre études en sources ouvertes et un exercice d’investigation réseau, en français. Chaque étude pose une question, explique ce que les sources permettent d'établir et indique ce qui reste incertain.
 
 Pour une première visite, le guide présente les sujets et le vocabulaire en quelques minutes. Pour une étude précise, le catalogue donne accès à sa synthèse, à son PDF et à sa carte des preuves.
 
@@ -37,11 +37,17 @@ Comment la compromission du logiciel a-t-elle été découverte et circonscrite�
 
 [Synthèse](cases/case-04-xz-utils/README.md#en-deux-minutes) · [Rapport](cases/case-04-xz-utils/report.md) · [PDF](cases/case-04-xz-utils/report.pdf) · [Preuves](cases/case-04-xz-utils/evidence-map.md)
 
+### 05 — NetSupport (exercice)
+
+Quel poste communique avec un serveur de contrôle à distance, et que prouve la capture réseau ?
+
+[Synthèse](cases/case-05-netsupport/README.md#en-deux-minutes) · [Rapport](cases/case-05-netsupport/report.md) · [PDF](cases/case-05-netsupport/report.pdf) · [Preuves](cases/case-05-netsupport/evidence-map.md)
+
 Titane porte sur les flux commerciaux. Portal Kombat étudie les liens documentés et laisse ouverte la question de leur contrôle et de leur impact. GNSS est une étude documentaire. XZ Utils retrace la compromission et conserve les questions ouvertes sur l'identité et l'exploitation réelle.
 
 ## Trois états à distinguer
 
-- **Éditions publiées.** Les quatre rapports couvrent chacun un périmètre défini. Les dates des données figurent dans les rapports.
+- **Éditions publiées.** Les cinq rapports couvrent chacun un périmètre défini. Les dates des données figurent dans les rapports.
 - **Validation technique.** Les tests de construction, de provenance et d'intégrité sont documentés dans la [checklist de publication](publication/release-checklist.md) et les [exécutions GitHub Actions](https://github.com/AtomCrtr/open-intelligence-casebook/actions/workflows/build-publication.yml).
 - **Revues.** Des vérifications analytiques restent ouvertes. Les tests de compréhension avec des débutants et les essais avec un lecteur d'écran restent à faire. La [transparence IA](AI_TRANSPARENCY.md) décrit les contributions documentées par cas.
 
@@ -57,6 +63,7 @@ Consulter [l'affirmation C2-PUB-001 et ses sources](cases/case-02-portal-kombat/
 
 - **Titane.** Recalculer les comparaisons de concentration sur le sous-ensemble normalisé Eurostat/Comext livré. [Parcours Titane](cases/case-01-titanium/REPRODUCE.md)
 - **Portal Kombat.** Recalculer les décomptes de domaines et certaines métriques du graphe à partir de deux fichiers VIGINUM figés par commit et empreinte. [Parcours Portal Kombat](cases/case-02-portal-kombat/REPRODUCE.md)
+- **NetSupport.** Repartir de la capture publique et reconstruire la chronologie et le graphe avec Zeek, Suricata et Python. [Parcours NetSupport](cases/case-05-netsupport/REPRODUCE.md)
 
 [Guide de construction des PDF](BUILD.md) · [Empreintes SHA-256](publication/checksums.sha256) · [Manifeste public](publication/public-manifest.csv)
 
@@ -77,6 +84,6 @@ Le code original est sous licence Apache 2.0. Les textes, diagrammes et figures 
 <details>
 <summary>English summary</summary>
 
-Four French-language open-source intelligence case studies with executive summaries, evidence maps, source provenance and downloadable PDFs. Selected Titanium and Portal Kombat results can be reproduced with Python.
+Four French-language open-source intelligence case studies and one network forensics exercise, with executive summaries, evidence maps, source provenance and downloadable PDFs. Selected Titanium and Portal Kombat results and the NetSupport exercise can be reproduced with Python.
 
 </details>

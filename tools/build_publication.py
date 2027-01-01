@@ -31,6 +31,7 @@ C1 = ROOT / 'cases/case-01-titanium'
 C2 = ROOT / 'cases/case-02-portal-kombat'
 C3 = ROOT / 'cases/case-03-gnss-interference'
 C4 = ROOT / 'cases/case-04-xz-utils'
+C5 = ROOT / 'cases/case-05-netsupport'
 PUB = ROOT / 'publication'
 CSS = ROOT / 'tools/report.css'
 REPO_URL = 'https://github.com/AtomCrtr/open-intelligence-casebook'
@@ -455,7 +456,7 @@ def write_publication_files() -> None:
     declared = sorted(ROOT / path for path in read_manifest(ROOT))
     inventory = set(declared)
     checksummed = []
-    for case in (C1, C2, C3, C4):
+    for case in (C1, C2, C3, C4, C5):
         if case in (C1, C2):
             checksummed.append(case / 'data/key_metrics.csv')
         checksummed.append(case / 'provenance.csv')
@@ -466,7 +467,7 @@ def write_publication_files() -> None:
     checksummed.extend([ROOT / 'READING_GUIDE.pdf', ROOT / 'BEGINNER_READING_TEST.pdf'])
     checksummed.extend(
         path for path in declared
-        if path.parent in (C1 / 'data', C2 / 'data') and path.name != 'key_metrics.csv'
+        if path.parent in (C1 / 'data', C2 / 'data', C5 / 'data') and path.name != 'key_metrics.csv'
     )
     undeclared = set(checksummed) - inventory
     if undeclared:
@@ -486,7 +487,7 @@ def validate_public_provenance() -> None:
         'independence_note', 'scope_limit',
     }
     tables = {}
-    for case_dir in (C1, C2, C3, C4):
+    for case_dir in (C1, C2, C3, C4, C5):
         with (case_dir/'provenance.csv').open(encoding='utf-8', newline='') as f:
             reader = csv.DictReader(f)
             if not required.issubset(reader.fieldnames or []):
@@ -543,6 +544,7 @@ def validate_repository() -> None:
     validate_pdf(C3/'report.pdf','Interférences GNSS et aviation civile européenne - Case 03', min_pages=8)
     validate_pdf(C2/'report.pdf','Portal Kombat / Pravda - comprendre un écosystème informationnel par l’OSINT - Case 02')
     validate_pdf(C4/'report.pdf','XZ Utils - comprendre une compromission logicielle - Case 04', min_pages=8)
+    validate_pdf(C5/'report.pdf','NetSupport - identifier un poste contrôlé à distance - Case 05', min_pages=6)
     validate_pdf(ROOT/'READING_GUIDE.pdf','Comprendre le renseignement et lire les quatre études',
                  min_pages=3, min_text=4000, min_links=8)
 
@@ -564,7 +566,7 @@ def write_release_checklist() -> None:
     sys.path.insert(0, str(ROOT/'tools'))
     import check_case
 
-    cases = (C1, C2, C3, C4)
+    cases = (C1, C2, C3, C4, C5)
     common_files = ("report.md", "evidence-map.md", "provenance.csv", "sources.md")
     case4_files = ("citations-ledger.json", "source-extracts.md", "evidence-register.md")
     problems = {
@@ -608,12 +610,12 @@ def write_release_checklist() -> None:
         '',
         f'- [x] Traçabilité de chaque cas (`tools/check_case.py`) : {case_list} — aucun problème.',
         f'- [x] Provenance publique : Case 01 : {claims(C1)} affirmations ; Case 02 : {claims(C2)} ; '
-        f'Case 03 : {claims(C3)} ; Case 04 : {claims(C4)} (minimum 8 par cas, lignée informationnelle renseignée).',
+        f'Case 03 : {claims(C3)} ; Case 04 : {claims(C4)} ; Case 05 : {claims(C5)} (minimum 8 par cas, lignée informationnelle renseignée).',
         '- [x] Case 02 : étude commune DFRLab / CheckFirst déclarée comme une seule lignée ; source S-029 bornée à C2-PUB-008.',
         '- [x] Case 04 : aucune URL d\'avatar ni section interne d\'évaluation dans les fichiers publiés.',
         f'- [x] Fichiers SVG : {svg_count} fichiers analysés sans erreur.',
         f'- [x] PDF : Case 01 ({pdf_facts(C1/"report.pdf")}), Case 02 ({pdf_facts(C2/"report.pdf")}), '
-        f'Case 03 ({pdf_facts(C3/"report.pdf")}), Case 04 ({pdf_facts(C4/"report.pdf")}), '
+        f'Case 03 ({pdf_facts(C3/"report.pdf")}), Case 04 ({pdf_facts(C4/"report.pdf")}), Case 05 ({pdf_facts(C5/"report.pdf")}), '
         f'guide de lecture ({pdf_facts(ROOT/"READING_GUIDE.pdf")}), '
         f'test débutant ({pdf_facts(ROOT/"BEGINNER_READING_TEST.pdf")}) ; '
         'format A4, texte sélectionnable, titre conforme, aucun lien `file://` ni lien vers un fichier local.',
@@ -642,6 +644,7 @@ def main() -> None:
     build_pdf(C2, 'Portal Kombat / Pravda - comprendre un écosystème informationnel par l’OSINT - Case 02', 'OSINT, FIMI, Portal Kombat, Pravda, DISARM, ACH, graphe, Europe')
     build_pdf(C3, 'Interférences GNSS et aviation civile européenne - Case 03', 'OSINT, GNSS, brouillage, leurrage, aviation civile, EASA, OACI, ACH, Europe')
     build_pdf(C4, 'XZ Utils - comprendre une compromission logicielle - Case 04', 'OSINT, cyber, XZ Utils, chronologie, sources, limites')
+    build_pdf(C5, 'NetSupport - identifier un poste contrôlé à distance - Case 05', 'investigation réseau, NetSupport, Zeek, Suricata, Python, exercice')
     build_pdf(ROOT, 'Comprendre le renseignement et lire les quatre études',
               'renseignement, OSINT, initiation, analyse criminelle, guide', stem='READING_GUIDE')
     build_pdf(ROOT, 'Tester la compréhension des casebooks',
@@ -654,6 +657,7 @@ def main() -> None:
     print(f'CASE02_PAGES={len(fitz.open(C2/"report.pdf"))}')
     print(f'CASE03_PAGES={len(fitz.open(C3/"report.pdf"))}')
     print(f'CASE04_PAGES={len(fitz.open(C4/"report.pdf"))}')
+    print(f'CASE05_PAGES={len(fitz.open(C5/"report.pdf"))}')
     print(f'GUIDE_PAGES={len(fitz.open(ROOT/"READING_GUIDE.pdf"))}')
 
 if __name__=='__main__':

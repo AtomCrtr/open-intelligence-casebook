@@ -1,6 +1,6 @@
 # Contributions et usage effectif de l’IA
 
-**Mise à jour : 17 novembre 2026.** Cette fiche décrit les interventions observables dans les échanges et corrections récents. Elle ne reconstitue pas automatiquement la contribution de chaque personne à toutes les étapes historiques.
+**Mise à jour : 1er janvier 2027.** Cette fiche décrit les interventions observables dans les échanges et corrections récents. Elle ne reconstitue pas automatiquement la contribution de chaque personne à toutes les étapes historiques.
 
 ## Usages documentés par cas
 
@@ -10,8 +10,9 @@
 | Portal Kombat | Recomptage des fichiers VIGINUM vérifiés ; code de graphe et tests ; correction du libellé des sensibilités ; cartes de preuves et présentation assistées | Recherche initiale, codage et vérification personnelle des relations, traitements maîtrisés et interprétations à détailler |
 | GNSS | Contre-lecture documentaire assistée ; repérage puis correction des inférences sur les taux et la détection ; clarification des retraits de lignée ; synchronisation des surfaces publiques et génération des PDF | Lecture personnelle du corpus, arbitrages sur les jugements, contrôle des limites et compétences de traitement à détailler |
 | XZ Utils | Contre-lecture et correction du raisonnement sur l’historique et le contrôle du compte ; harmonisation des références ; structuration et mise en page assistées | Lecture des sources techniques, reconstitution personnelle de la chronologie et vérifications reproduites à détailler |
+| NetSupport (exercice) | Choix de la capture, exécution de Zeek et Suricata, écriture des scripts, interprétation, rédaction et comparaison avec le corrigé réalisés par Claude | Demande initiale et validation de chaque étape faites ; relance personnelle du parcours, vérification des paquets cités et relecture critique à réaliser puis à documenter |
 
-Les interventions ci-dessus ont été effectuées avec **Codex** dans les échanges récents. Des recommandations de **Claude**, transmises par la propriétaire, ont aussi servi au choix et au cadrage du pilote Rotterdam. Aucun journal complet des outils employés dans toutes les phases historiques n’est revendiqué.
+Les interventions ci-dessus ont été effectuées avec **Codex** dans les échanges récents, sauf pour NetSupport, réalisé avec **Claude**. Des recommandations de **Claude**, transmises par la propriétaire, ont aussi servi au choix et au cadrage du pilote Rotterdam. Aucun journal complet des outils employés dans toutes les phases historiques n’est revendiqué.
 
 ## Révision de cohérence et de traçabilité du 17 novembre
 

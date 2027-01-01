@@ -73,7 +73,7 @@ def test_checksum_manifest_includes_case4_and_reading_guide(tmp_path, monkeypatc
     publication.mkdir()
     monkeypatch.setattr(builder, 'PUB', publication)
     for number, slug in enumerate(
-        ['case-01-titanium', 'case-02-portal-kombat', 'case-03-gnss-interference', 'case-04-xz-utils'], 1
+        ['case-01-titanium', 'case-02-portal-kombat', 'case-03-gnss-interference', 'case-04-xz-utils', 'case-05-netsupport'], 1
     ):
         case = tmp_path / 'cases' / slug
         case.mkdir(parents=True)
