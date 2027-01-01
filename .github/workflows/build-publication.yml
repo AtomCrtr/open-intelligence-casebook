@@ -62,7 +62,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends pandoc poppler-utils fonts-noto-core
           python -m pip install --disable-pip-version-check \
+            duckdb==2.0.1 \
             matplotlib==3.10.8 \
+            networkx==3.6.1 \
             pymupdf==1.26.7 \
             pytest==8.4.1 \
             weasyprint==68.0

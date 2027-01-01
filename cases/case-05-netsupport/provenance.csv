@@ -3,9 +3,9 @@ C5-PUB-001,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,traini
 C5-PUB-001,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
 C5-PUB-002,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,name declared by the host
 C5-PUB-002,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
-C5-PUB-003,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,an account does not identify the person at the keyboard
+C5-PUB-003,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,authentication only; neither session type nor person at the keyboard
 C5-PUB-003,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
-C5-PUB-004,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,fictional person of the scenario
+C5-PUB-004,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,name held by the directory; not an identification of the person
 C5-PUB-004,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
 C5-PUB-005,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,encoded payload not decrypted
 C5-PUB-005,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,names the tool and the server only
@@ -15,5 +15,5 @@ C5-PUB-006,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; 
 C5-PUB-007,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,not mentioned by the answer key
 C5-PUB-008,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,nothing known before or after the capture
 C5-PUB-009,S-002,analytical_inference,MTA-EXERCISE-2026-02-28,single capture,infection vector not observed; part of the traffic is encrypted
-C5-PUB-010,S-005,secondary_technical,UNIT42-NETSUPPORT-2020,unrelated 2020 campaign,read through search excerpts
-C5-PUB-010,S-006,secondary_technical,PENTESTPARTNERS-NETSUPPORT,study of the legitimate software,read through search excerpts
+C5-PUB-010,S-005,secondary_technical,UNIT42-NETSUPPORT-2020,unrelated 2020 campaign,other server; path not proof of a given attacker
+C5-PUB-010,S-006,secondary_technical,PENTESTPARTNERS-NETSUPPORT,study of the legitimate software,2013 evaluation version
