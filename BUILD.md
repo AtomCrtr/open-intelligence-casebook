@@ -23,12 +23,14 @@ python -m pip install \
   matplotlib==3.10.8 \
   pymupdf==1.26.7 \
   weasyprint==68.0 \
-  pytest==8.4.1
+  pytest==8.4.1 \
+  duckdb==2.0.1 \
+  networkx==3.6.1
 ```
 
 ## Construire et contrôler
 
-Depuis un clone Git, `python tools/check_public_inventory.py` vérifie la concordance du manifeste avec les fichiers versionnés et la structure des SVG. Le générateur lit cet inventaire pour les empreintes et les contrôles de contenu. Les fichiers de travail absents de la liste sont exclus de ce calcul. Lorsqu’un fichier entre dans la livraison, ajouter sa ligne dans le manifeste. Le [workflow de pull request](.github/workflows/verify-publication.yml) vérifie cet inventaire avant construction.
+Depuis un clone Git, `python tools/check_public_inventory.py` vérifie la concordance du manifeste avec les fichiers versionnés et la structure des SVG. Le générateur lit cet inventaire pour les empreintes et les contrôles de contenu. Les fichiers de travail absents de la liste sont exclus de ce calcul. Lorsqu’un fichier entre dans la livraison, ajouter sa ligne dans le manifeste. Le [workflow de pull request](.github/workflows/verify-publication.yml) vérifie cet inventaire avant construction, puis compare les fichiers proposés à `publication/checksums.sha256`. Après une modification d’un fichier couvert, relancer le générateur et inclure les empreintes dans la même proposition.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python -m pytest tests -q -p no:cacheprovider
@@ -50,7 +52,7 @@ Le script accepte `pypandoc_binary` si `pandoc` n'est pas disponible dans `PATH`
 
 Chaque rapport contient une synthèse délimitée par `<!-- READER_SUMMARY_START -->` et `<!-- READER_SUMMARY_END -->`. Le générateur place cette synthèse après la couverture et avant le sommaire. Les titres et leurs liens restent dans le document. Les tests reconstruisent les rapports Titane et Portal Kombat pour contrôler les titres et le texte extrait.
 
-Le [test de lecture](BEGINNER_READING_TEST.md) sert à recueillir une validation humaine ; sa préparation ne signifie pas que des débutants ont déjà testé les rapports.
+Le [test de lecture](BEGINNER_READING_TEST.md) sert à recueillir une validation humaine ; sa préparation ne signifie pas que des débutants ont déjà testé les rapports. Il couvre les quatre études, pas l’exercice NetSupport.
 
 Les identifiants des en-têtes de tableaux balisés et leurs références sont normalisés ensemble : WeasyPrint 68.0 les dérive sinon de la mémoire du processus. Cette normalisation conserve les relations cellule/en-tête et permet la comparaison binaire entre deux constructions.
 
@@ -61,6 +63,6 @@ python tools/reproduce_results.py titanium
 python tools/reproduce_results.py portal
 ```
 
-Le premier parcours est hors réseau et recalcule les douze comparaisons Titane à partir d’un sous-ensemble normalisé Eurostat publié avec attribution. Le second réacquiert en mémoire deux fichiers VIGINUM à un commit et une empreinte fixes, puis recalcule les domaines, le graphe et ses sensibilités. Voir les parcours [Titane](cases/case-01-titanium/REPRODUCE.md) et [Portal Kombat](cases/case-02-portal-kombat/REPRODUCE.md) pour le périmètre exact et les limites. La CI ne télécharge pas les corpus VIGINUM : les tests hors réseau utilisent des exemples synthétiques clairement identifiés.
+Le premier parcours est hors réseau et recalcule les douze comparaisons Titane à partir d’un sous-ensemble normalisé Eurostat publié avec attribution. Le second réacquiert en mémoire deux fichiers VIGINUM à un commit et une empreinte fixes, puis recalcule les domaines, le graphe et ses sensibilités. Le [parcours NetSupport](cases/case-05-netsupport/REPRODUCE.md) repart de la capture publique et demande Docker ; les tests de la CI utilisent des données fabriquées. Voir les parcours [Titane](cases/case-01-titanium/REPRODUCE.md) et [Portal Kombat](cases/case-02-portal-kombat/REPRODUCE.md) pour le périmètre exact et les limites. La CI ne télécharge pas les corpus VIGINUM : les tests hors réseau utilisent des exemples synthétiques clairement identifiés.
 
 La construction des figures vérifie le recalcul Titane et lit les mesures numériques Portal Kombat depuis `data/key_metrics.csv`. Une construction PDF seule ne recalcule pas les données VIGINUM ni les métriques Wikipedia/X.

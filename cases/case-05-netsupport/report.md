@@ -43,7 +43,7 @@ Toutes les heures sont en UTC. Les adresses malveillantes sont écrites avec `[.
 | Source | [Exercice « Easy as 123 », 28 février 2026](https://www.malware-traffic-analysis.net/2026/02/28/index.html) |
 | Fichier | `2026-02-28-traffic-analysis-exercise.pcap` |
 | Taille | 6 581 991 octets, 15 512 paquets |
-| Période | 2026-02-28 19:55:06 à 2026-03-01 00:16:30 |
+| Période | 2026-02-28 19:55:06 à 2026-03-01 00:16:35 |
 | SHA-256 (capture) | `3dc470f5490ec15b4024c513e87c67e0b17caeae2a2ce3d83541be24ef407e61` |
 | SHA-256 (archive) | `0094129842a61b175c9fd9d948c8f2f7d2f065de38226908c3cb5e8b4cfb7f71` |
 
@@ -59,11 +59,11 @@ La page de l’exercice ne donne pas d’empreinte officielle. Celles-ci permett
 | Compte | `brolf` | authentification réussie, paquet 252 | élevée |
 | Nom associé au compte | Becka Rolf | réponse de l’annuaire, paquet 339 | élevée |
 | Outil de contrôle | NetSupport | les deux côtés s’identifient, paquets 2638 et 2639 | élevée |
-| Origine de l’infection | inconnue | absente de la capture | sans objet |
+| Origine de l’infection | inconnue | deux hypothèses, section 5 | sans objet |
 
 ## Échelle de confiance
 
-- **Élevée** : le fait se lit directement dans un paquet cité, ou deux sources distinctes le confirment.
+- **Élevée** : le fait se lit dans un paquet cité, se recalcule directement depuis la capture, ou est confirmé par deux sources distinctes.
 - **Modérée** : plusieurs indices vont dans le même sens, mais une autre explication reste possible.
 - **Faible** : un seul indice, ou des explications aussi plausibles les unes que les autres.
 
@@ -72,6 +72,8 @@ Ces niveaux qualifient la solidité du constat. Ce ne sont pas des probabilités
 ## Ce que prouve l’authentification
 
 Le paquet 252 prouve que le contrôleur de domaine a accepté le compte `brolf` depuis l’adresse du poste. Aussitôt après, le poste demande un ticket pour lui-même. C’est compatible avec une ouverture de session, mais la capture n’en montre ni le type, ni l’auteur. Il faudrait les journaux Windows du poste.
+
+La réponse de l’annuaire (paquet 339) donne deux dates utiles pour la suite : la dernière ouverture de session enregistrée pour `brolf`, à 19:55:22, et son dernier changement de mot de passe, le même jour à 18:16:45, soit 1 h 38 avant le début de la capture. La première concorde avec l’authentification observée ; elle ne dit pas non plus qui était présent.
 
 Quatre éléments restent donc distincts : le nom inscrit dans l’annuaire, le compte authentifié, l’activité du poste et la personne présente. Seuls les trois premiers sont observés.
 
@@ -90,14 +92,14 @@ Le port 443 est normalement celui du HTTPS. Ici, le trafic est du HTTP non chiff
 | Heure | Événement | Preuve |
 |---|---|---|
 | 19:55:06 | Début de la capture | paquet 1 |
-| 19:55:10 | Le poste reçoit l’adresse `10.2.28.88` | paquet 104 |
+| 19:55:10 | Le serveur DHCP confirme l’adresse `10.2.28.88`, que le poste demandait déjà | paquets 2 et 104 |
 | 19:55:23 | Le compte `brolf` s’authentifie | paquet 252 |
 | 19:55:23 | L’annuaire associe `brolf` à Becka Rolf | paquet 339 |
 | 19:55:50 | Le poste résout `www.fmcsa.dot.gov` | paquet 1354 |
 | 19:55:51 | Il résout `vadusa[.]xyz`, qui pointe vers `45.131.214[.]85` | paquets 1559 et 2566 |
 | 19:55:51 | Il se connecte au serveur et échange ses premières données | paquets 2569 à 2641 |
-| 00:16:28 | Dernière des 264 requêtes de cette même connexion | journal HTTP de Zeek |
-| 00:16:30 | Fin de la capture, connexion encore ouverte | journal des connexions de Zeek |
+| 00:16:28 | Dernière des 264 requêtes de cette même connexion | paquet 15499 |
+| 00:16:35 | Fin de la capture, connexion encore ouverte | paquet 15512, journal des connexions de Zeek |
 
 La [chronologie détaillée](data/chronologie.csv) est produite par le script d’analyse.
 
@@ -105,29 +107,37 @@ La [chronologie détaillée](data/chronologie.csv) est produite par le script d�
 
 ![Graphe d’enquête, décrit dans le texte qui suit](figures/graphe.svg)
 
-**Lecture du graphe.** L’annuaire associe le compte `brolf` au nom Becka Rolf. Ce compte s’authentifie depuis le poste `DESKTOP-TEYQ2NR` (`10.2.28.88`). Le poste résout `vadusa[.]xyz`, qui pointe vers `45.131.214[.]85`, puis ouvre une connexion vers ce serveur et y envoie 264 requêtes. Trois règles Suricata se déclenchent sur ces échanges. En pointillé : la personne au clavier, inconnue, et le site `www.fmcsa.dot.gov`, dont le rôle n’est pas établi.
+**Lecture du graphe.** L’annuaire associe le compte `brolf` au nom Becka Rolf. Ce compte s’authentifie depuis le poste `DESKTOP-TEYQ2NR` (`10.2.28.88`). Le poste résout `vadusa[.]xyz`, qui pointe vers `45.131.214[.]85`, puis ouvre une connexion vers ce serveur et y envoie 264 requêtes. Trois règles Suricata s’y déclenchent, pour 530 alertes. En pointillé : la personne au clavier, inconnue, et le site `www.fmcsa.dot.gov`, dont le rôle n’est pas établi.
 
 # 5. Analyse
 
-**Un programme qui attend des instructions.** Sur 263 intervalles entre deux requêtes d’une même connexion, 260 durent entre 59 et 61 secondes. Cette régularité indique un automatisme, pas une action humaine.
+**Un signal automatique et régulier.** Sur 263 intervalles entre deux requêtes d’une même connexion, 260 durent entre 59 et 61 secondes. Cette régularité indique un automatisme, pas une action humaine. On peut l’interpréter comme un programme qui signale sa présence et attend des instructions ; le contenu, encodé, ne permet pas de le vérifier.
 
-**Aucune instruction visible après le début.** Le serveur n’a envoyé que 532 octets, dans deux réponses, à l’ouverture de la connexion. Aucune activité de l’attaquant n’est donc visible par ce canal pendant la capture. Cela ne prouve pas qu’il n’y en a pas eu avant ou après.
+**Peu de données envoyées au serveur.** Le poste lui envoie 61 523 octets en tout, et 260 des 264 requêtes sont strictement identiques. Aucun transfert volumineux vers ce serveur n’est donc visible. Le contenu des quatre premières requêtes, dont une de 440 octets (paquet 2640), n’est pas entièrement décodé.
 
-**Pas de propagation observée.** Sur le réseau interne, le poste ne contacte que le contrôleur de domaine, la passerelle et l’adresse de diffusion. La capture est centrée sur ce poste : elle ne permet pas d’exclure d’autres machines infectées.
+**Plus aucune réponse après le début.** Le serveur n’a envoyé que 532 octets, dans deux réponses, à l’ouverture de la connexion (paquets 2639 et 2641). Après 19:55:51, il n’envoie plus aucune donnée au poste. Ces deux réponses sont en partie encodées : elles peuvent contenir une instruction. Rien n’est connu avant ni après la capture.
 
-## Hypothèse
+**Pas de propagation observée.** Sur le réseau interne, le poste ne contacte que le contrôleur de domaine, la passerelle et des adresses de diffusion ou de multidiffusion. La capture est centrée sur ce poste : elle ne permet pas d’exclure d’autres machines infectées.
 
-**Le programme était probablement déjà installé** (confiance modérée). La connexion part 28 secondes après l’authentification du compte, sans téléchargement suspect identifié avant. C’est compatible avec un lancement automatique. Une partie du trafic est chiffrée : un téléchargement caché reste possible.
+## Deux hypothèses sur l’origine
 
-## Question ouverte
+La connexion au serveur part 28 secondes après l’authentification du compte. Deux explications restent possibles, et la capture ne permet pas de choisir (confiance faible pour chacune) :
 
-Le poste se connecte à `www.fmcsa.dot.gov`, un site officiel américain, 0,4 seconde avant le serveur malveillant, et en reçoit environ 1 Mo. La capture ne permet pas de dire si les deux événements sont liés. Rien n’indique que ce site soit compromis.
+- **Lancement automatique.** Le programme était déjà présent sur le poste et démarre avec la session. Aucun téléchargement suspect n’a été identifié avant la connexion, mais une partie du trafic est chiffrée.
+- **Fichier ouvert à 19:55:50.** Une action sur le poste aurait à la fois affiché `www.fmcsa.dot.gov`, un site officiel américain, et lancé le programme. Les deux noms sont demandés à 0,33 seconde d’intervalle, après onze secondes presque sans trafic.
+
+Deux indices précisent le lien avec ce site, sans trancher :
+
+- Le poste en reçoit environ 1 Mo, dont 96 % **avant** la connexion au serveur malveillant. Ce contenu est chiffré.
+- Les deux noms ne sont pas demandés de la même façon : types HTTPS et A pour le site officiel (paquets 1354 et 1355), type A seul pour `vadusa[.]xyz` (paquets 1559 et 1747). Deux programmes différents ont donc pu faire ces demandes.
+
+Rien n’indique que `www.fmcsa.dot.gov` soit compromis. Le disque et les journaux du poste permettraient de départager les deux hypothèses.
 
 ## Limites
 
 - Une seule capture, centrée sur un poste : ni disque, ni mémoire, ni journaux Windows.
 - Les échanges NetSupport sont encodés et n’ont pas été déchiffrés.
-- Le nom est lu par un script limité aux réponses contenues dans un seul paquet ; il s’arrête si une réponse est incomplète. Ce n’est pas un décodeur général.
+- Le nom est lu par un script limité à un type de réponse, contenu dans un seul paquet. Il s’arrête si la réponse est incomplète ou si le nom est vide ou illisible. Ce n’est pas un décodeur général.
 - Les règles Suricata datent du 1er janvier 2027, dix mois après les faits. Un analyste n’aurait pas forcément eu les mêmes alertes ce jour-là.
 - Le premier paquet est une demande DHCP d’un autre appareil (`brads-MBP`). Il n’a pas d’autre trace dans la capture et n’a pas été étudié.
 
@@ -151,7 +161,7 @@ Le corrigé montre aussi 264 requêtes vers le serveur, la première au paquet 2
 
 **Deux chemins différents.** L’auteur lit la capture dans Wireshark : annonces NetBIOS pour le poste, filtre Kerberos pour le compte, recherche du texte « Rolf » pour la personne. Ici, des scripts exploitent DHCP, Kerberos et la réponse de l’annuaire. Pour une seule capture, la méthode du corrigé est plus rapide ; les scripts servent à recommencer l’analyse et à garder la trace des preuves.
 
-**Ce que le corrigé ne confirme pas.** Il ne parle ni de `vadusa[.]xyz`, ni de `www.fmcsa.dot.gov`, ni de l’origine de l’infection. L’hypothèse et la question ouverte de la section 5 restent donc sans confirmation.
+**Ce que le corrigé ne confirme pas.** Il ne parle ni de `vadusa[.]xyz`, ni de `www.fmcsa.dot.gov`, ni de l’origine de l’infection. Les deux hypothèses de la section 5 restent donc sans confirmation.
 
 # 7. Suites recommandées
 
@@ -170,7 +180,7 @@ Le corrigé montre aussi 264 requêtes vers le serveur, la première au paquet 2
 
 Le chemin `/fakeurl.htm` apparaît aussi dans une [campagne sans rapport décrite en 2020](https://unit42.paloaltonetworks.com/cortex-xdr-detects-netsupport-manager-rat-campaign) et dans une [étude du logiciel légitime](https://pentestpartners.com/security-blog/how-to-reverse-engineer-a-protocol).
 
-Techniques MITRE ATT&CK correspondantes : [T1219, Remote Access Tools](https://attack.mitre.org/techniques/T1219/) ; [T1071.001, Web Protocols](https://attack.mitre.org/techniques/T1071/001/) ; [T1571, Non-Standard Port](https://attack.mitre.org/techniques/T1571/).
+Techniques MITRE ATT&CK correspondantes : [T1219.002, Remote Desktop Software](https://attack.mitre.org/techniques/T1219/002/) ; [T1071.001, Web Protocols](https://attack.mitre.org/techniques/T1071/001/) ; [T1571, Non-Standard Port](https://attack.mitre.org/techniques/T1571/).
 
 # 8. Méthode
 
@@ -180,6 +190,6 @@ Techniques MITRE ATT&CK correspondantes : [T1219, Remote Access Tools](https://a
 | Suricata | 8.0.9, 53 868 règles ET Open | alertes |
 | DuckDB et NetworkX | 2.0.1 et 3.6.1 | croisement des données et graphe |
 
-La capture est restée dans un volume Docker. Zeek, Suricata et la lecture des paquets ont tourné sans accès réseau, et aucun fichier contenu dans le trafic n’a été extrait ni exécuté. Zeek et Suricata sont reliés par le *Community ID*, un identifiant de connexion commun. Comme plusieurs connexions peuvent le partager, le script vérifie aussi les adresses, les ports et l’heure de début : chacune des 561 alertes correspond à une seule connexion Zeek.
+La capture est restée dans un volume Docker. Zeek, Suricata et la lecture des paquets ont tourné sans accès réseau, et aucun fichier contenu dans le trafic n’a été extrait ni exécuté. Zeek et Suricata sont reliés par le *Community ID*, un identifiant de connexion commun. Comme plusieurs connexions peuvent le partager, le script vérifie aussi les adresses, les ports et l’heure de début : chacune des 561 alertes correspond à une seule connexion Zeek. Parmi elles, 530 portent sur la connexion NetSupport ; les 31 autres concernent d’autres échanges, sans lien établi avec ce serveur.
 
 Relancées dans un dossier vierge, sur le même ordinateur, les commandes redonnent la même chronologie et le même graphe. Les scripts sont aussi testés sur des données fabriquées, à chaque proposition de modification du dépôt. Les étapes sont dans le [parcours de reproduction](REPRODUCE.md).

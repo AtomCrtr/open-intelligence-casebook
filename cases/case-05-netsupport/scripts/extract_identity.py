@@ -1,5 +1,5 @@
 """Lit la capture brute (dans Docker, sans réseau) pour ce que Zeek ne journalise pas :
-les chaînes de la réponse SAMR QueryInformationUser et les adresses MAC vues par IP.
+le compte et le nom de la réponse SAMR QueryInformationUser, les adresses MAC par IP et les heures extrêmes.
 shortcut: un message SMB2 par segment TCP, sans réassemblage ; utiliser tshark si un appel reste non décodé.
 Usage : extract_identity.py capture.pcap dossier_logs_zeek sortie.json"""
 import collections
@@ -26,29 +26,32 @@ def rpc_pdu(payload):
     return pdu if frag == len(pdu) and auth == 0 else None
 
 
-def ndr_strings(b):
-    """Chaînes UTF-16 en NDR64 (Windows 64 bits) : taille max, décalage nul, longueur, puis texte."""
-    found, i = [], 0
-    while i + 24 <= len(b):
-        size, offset, length = struct.unpack_from("<QQQ", b, i)
-        raw = b[i + 24:i + 24 + 2 * length]
-        if offset == 0 and 2 <= length <= size <= 256 and len(raw) == 2 * length:
-            text = raw.decode("utf-16-le", "replace")
-            if text.isprintable() and "\ufffd" not in text:
-                found.append(text)
-                i += 24 + 2 * length
-                continue
-        i += 1
-    return found
+def user_names(stub):
+    """Compte et nom complet de SAMPR_USER_ALL_INFORMATION (niveau 21, NDR64 : Windows 64 bits), sinon None."""
+    if len(stub) < 336 or struct.unpack_from("<H", stub, 8)[0] != 21:
+        return None
+    names, pos = [], 336  # les textes suivent la partie fixe, dans l'ordre des champs
+    for field in (64, 80):  # UserName puis FullName : longueur en octets, pointeur
+        size, pointer = struct.unpack_from("<H6xQ", stub, field)
+        if not pointer or len(stub) < pos + 24 + size:
+            return None
+        _, offset, length = struct.unpack_from("<QQQ", stub, pos)
+        text = stub[pos + 24:pos + 24 + size].decode("utf-16-le", "replace")
+        if not size or offset or length * 2 != size or "\ufffd" in text or not text.replace("\u00a0", " ").isprintable():
+            return None
+        names.append(text)
+        pos = (pos + 24 + size + 7) // 8 * 8
+    return names
 
 
 with open(pcap, "rb") as f:
     data = f.read()
 assert data[:4] == b"\xd4\xc3\xb2\xa1", "format attendu : pcap classique, microsecondes"
-macs, samr, pending, pos, number = collections.defaultdict(collections.Counter), [], {}, 24, 0
+macs, samr, pending, times, pos, number = collections.defaultdict(collections.Counter), [], {}, [], 24, 0
 while pos < len(data):
     sec, usec, caplen, _ = struct.unpack_from("<IIII", data, pos)
     p, pos, number = data[pos + 16:pos + 16 + caplen], pos + 16 + caplen, number + 1
+    times.append(sec + usec / 1e6)
     if p[12:14] != b"\x08\x00":
         continue
     src, dst = (".".join(map(str, p[i:i + 4])) for i in (26, 30))
@@ -63,7 +66,7 @@ while pos < len(data):
     pdu = rpc_pdu(p[tcp + (p[tcp + 12] >> 4) * 4:end])
     if not pdu:
         continue
-    ts, call_id = sec + usec / 1e6, struct.unpack_from("<I", pdu, 12)[0]
+    ts, call_id = times[-1], struct.unpack_from("<I", pdu, 12)[0]
     if dport == 445:
         # 36 : SamrQueryInformationUser. Zeek confirme que l'appel passe bien par l'interface SAMR.
         if struct.unpack_from("<H", pdu, 22)[0] == 36 and any(
@@ -71,10 +74,12 @@ while pos < len(data):
             pending[src, sport, dst, call_id] = number
     elif (dst, dport, src, call_id) in pending:
         request = pending.pop((dst, dport, src, call_id))
-        samr.append({"ts": ts, "packet": number, "request_packet": request, "client": dst, "strings": ndr_strings(pdu[24:])})
+        names = user_names(pdu[24:])
+        if names:
+            samr.append({"ts": ts, "packet": number, "request_packet": request, "client": dst, "account": names[0], "name": names[1]})
 if len(samr) != len(calls):
-    sys.exit(f"{len(calls)} appel(s) SAMR selon Zeek, {len(samr)} réponse(s) décodée(s) : arrêt")
+    sys.exit(f"{len(calls)} appel(s) SAMR selon Zeek, {len(samr)} réponse(s) avec un compte et un nom lisibles : arrêt")
 
 with open(out, "w", encoding="utf-8") as f:
-    json.dump({"packets": number, "macs": macs, "samr": samr}, f, indent=1, ensure_ascii=False)
+    json.dump({"packets": number, "first": times[0], "last": times[-1], "macs": macs, "samr": samr}, f, indent=1, ensure_ascii=False)
 print("paquets", number, "| SAMR", samr)

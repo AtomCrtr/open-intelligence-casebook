@@ -5,11 +5,11 @@
 ## Contrôles automatiques
 
 - [x] Traçabilité de chaque cas (`tools/check_case.py`) : `case-01-titanium`, `case-02-portal-kombat`, `case-03-gnss-interference`, `case-04-xz-utils`, `case-05-netsupport` — aucun problème.
-- [x] Provenance publique : Case 01 : 8 affirmations ; Case 02 : 8 ; Case 03 : 12 ; Case 04 : 13 ; Case 05 : 10 (minimum 8 par cas, lignée informationnelle renseignée).
+- [x] Provenance publique : Case 01 : 8 affirmations ; Case 02 : 8 ; Case 03 : 12 ; Case 04 : 13 ; Case 05 : 11 (minimum 8 par cas, lignée informationnelle renseignée).
 - [x] Case 02 : étude commune DFRLab / CheckFirst déclarée comme une seule lignée ; source S-029 bornée à C2-PUB-008.
 - [x] Case 04 : aucune URL d'avatar ni section interne d'évaluation dans les fichiers publiés.
 - [x] Fichiers SVG : 18 fichiers analysés sans erreur.
-- [x] PDF : Case 01 (17 pages, 27 liens web), Case 02 (16 pages, 33 liens web), Case 03 (14 pages, 33 liens web), Case 04 (30 pages, 49 liens web), Case 05 (10 pages, 14 liens web), guide de lecture (8 pages, 17 liens web), test débutant (3 pages, 1 liens web) ; format A4, texte sélectionnable, titre conforme, aucun lien `file://` ni lien vers un fichier local.
+- [x] PDF : Case 01 (17 pages, 27 liens web), Case 02 (16 pages, 33 liens web), Case 03 (14 pages, 33 liens web), Case 04 (30 pages, 49 liens web), Case 05 (10 pages, 13 liens web), guide de lecture (8 pages, 17 liens web), test débutant (3 pages, 1 liens web) ; format A4, texte sélectionnable, titre conforme, aucun lien `file://` ni lien vers un fichier local.
 - [x] Recherche de motifs interdits (`/mnt/data/`, `C:\Users\`, `file://`, `private-user-images.githubusercontent.com`) dans 57 fichiers publics : aucune occurrence.
 - [x] Empreintes SHA-256 : 33 fichiers générés vérifiés (`checksums.sha256`).
 

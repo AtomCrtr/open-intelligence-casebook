@@ -2,7 +2,7 @@
 title: "Comprendre le renseignement et lire les quatre études"
 subtitle: "Guide de découverte — aucune connaissance technique nécessaire"
 author: "Emeline Cartier — Open Intelligence Casebook"
-date: "15 novembre 2026"
+date: "1er janvier 2027"
 lang: fr-FR
 reading-guide: true
 ---

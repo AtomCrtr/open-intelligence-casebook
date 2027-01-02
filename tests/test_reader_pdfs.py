@@ -151,7 +151,7 @@ def test_summary_requires_balanced_markers_and_preserves_anchors():
 
 def test_delivered_pdfs_have_intact_text_and_summary_before_contents():
     paths = [builder.C1/'report.pdf', builder.C2/'report.pdf', builder.C3/'report.pdf',
-             builder.C4/'report.pdf', builder.ROOT/'READING_GUIDE.pdf', builder.ROOT/'BEGINNER_READING_TEST.pdf']
+             builder.C4/'report.pdf', builder.C5/'report.pdf', builder.ROOT/'READING_GUIDE.pdf', builder.ROOT/'BEGINNER_READING_TEST.pdf']
     for path in paths:
         builder.validate_text_layer(path)
         with fitz.open(path) as doc:

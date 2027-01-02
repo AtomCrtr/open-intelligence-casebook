@@ -32,8 +32,8 @@
 <text x="490.0" y="260.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">résout aussi</text>
 <text x="490.0" y="260.0" text-anchor="middle" font-size="14" fill="#3b424c">résout aussi</text>
 <path d="M150 181.0H60V457.0H150" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
-<text x="60" y="307.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">1 connexion</text>
-<text x="60" y="307.0" text-anchor="middle" font-size="14" fill="#3b424c">1 connexion</text>
+<text x="60" y="307.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">une connexion,</text>
+<text x="60" y="307.0" text-anchor="middle" font-size="14" fill="#3b424c">une connexion,</text>
 <text x="60" y="325.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">264 requêtes</text>
 <text x="60" y="325.0" text-anchor="middle" font-size="14" fill="#3b424c">264 requêtes</text>
 <text x="60" y="343.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">HTTP</text>

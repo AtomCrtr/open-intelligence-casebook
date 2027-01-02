@@ -43,7 +43,7 @@ Quel poste communique avec un serveur de contrôle à distance, et que prouve la
 
 [Synthèse](cases/case-05-netsupport/README.md#en-deux-minutes) · [Rapport](cases/case-05-netsupport/report.md) · [PDF](cases/case-05-netsupport/report.pdf) · [Preuves](cases/case-05-netsupport/evidence-map.md)
 
-Titane porte sur les flux commerciaux. Portal Kombat étudie les liens documentés et laisse ouverte la question de leur contrôle et de leur impact. GNSS est une étude documentaire. XZ Utils retrace la compromission et conserve les questions ouvertes sur l'identité et l'exploitation réelle.
+Titane porte sur les flux commerciaux. Portal Kombat étudie les liens documentés et laisse ouverte la question de leur contrôle et de leur impact. GNSS est une étude documentaire. XZ Utils retrace la compromission et conserve les questions ouvertes sur l'identité et l'exploitation réelle. NetSupport est un exercice sur une capture d'entraînement : il relie un compte à un poste, sans identifier la personne présente.
 
 ## Trois états à distinguer
 

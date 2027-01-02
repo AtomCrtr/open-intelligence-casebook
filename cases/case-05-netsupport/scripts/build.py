@@ -13,6 +13,8 @@ import networkx as nx
 
 OUT = pathlib.Path("resultats")
 OUT.mkdir(exist_ok=True)
+for name in ("chronologie.csv", "graphe.graphml", "graphe.svg"):
+    (OUT / name).unlink(missing_ok=True)  # un échec ne doit pas laisser d'anciens résultats
 db = duckdb.connect()
 for log in ("conn", "dhcp", "dns", "http", "kerberos", "ssl", "x509", "smb_mapping"):
     db.execute(f"create view {log} as select * from read_json_auto('logs/zeek/{log}.log', format='newline_delimited', sample_size=-1)")
@@ -25,16 +27,28 @@ def rows(sql, *args):
     return db.execute(sql, args).fetchall()
 
 
+def first_row(what, sql, *args):
+    found = rows(sql, *args)
+    if not found:
+        sys.exit(f"{what} : introuvable dans les journaux, adapter le script")
+    return found[0]
+
+
 def utc(ts):
     return dt.datetime.fromtimestamp(ts, dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
 
 
 # --- Jointure : chaque alerte doit désigner une seule connexion Zeek ---
 # Le Community ID seul peut être partagé par plusieurs connexions ; l'heure de début lève l'ambiguïté.
+# Sans ports, Zeek et Suricata ne calculent pas le même identifiant : ces alertes sont comptées à part.
+unjoined = [a for a in alerts if a.get("proto") not in ("TCP", "UDP")]
+alerts = [a for a in alerts if a.get("proto") in ("TCP", "UDP")]
 conns = {}
 for cid, conn_uid, start, *ends in rows('select community_id, uid, ts, "id.orig_h", "id.orig_p", "id.resp_h", "id.resp_p" from conn'):
     conns.setdefault(cid, []).append((start, {tuple(ends[:2]), tuple(ends[2:])}, conn_uid))
 for a in alerts:
+    if not {"flow", "community_id", "src_port", "dest_port"} <= a.keys():
+        sys.exit(f"Alerte {a['alert']['signature_id']} : connexion non précisée par Suricata, adapter le script")
     begin = dt.datetime.fromisoformat(a["flow"]["start"]).timestamp()
     ends = {(a["src_ip"], a["src_port"]), (a["dest_ip"], a["dest_port"])}
     found = [c for c in conns.get(a["community_id"], []) if abs(c[0] - begin) < 1 and c[1] == ends]
@@ -45,28 +59,33 @@ for a in alerts:
 # --- Point de départ : la connexion visée par les alertes NetSupport ---
 rat = [a for a in alerts if "NetSupport" in a["alert"]["signature"]]
 c2_ids = {a["zeek_uid"] for a in rat}
-assert len(c2_ids) == 1, "plusieurs connexions NetSupport : adapter le script"
+if len(c2_ids) != 1:
+    sys.exit(f"{len(c2_ids)} connexion(s) NetSupport, 1 attendue : adapter le script")
 c2_conn = rows('''select uid, "id.orig_h", "id.resp_h", "id.resp_p", ts, ts + duration, orig_bytes, resp_bytes, conn_state
                   from conn where uid = ?''', c2_ids.pop())
 uid, victim, c2, c2_port, c2_start, c2_end, sent, received, state = c2_conn[0]
 
 # --- Identité du poste et du compte ---
-lease_ts, mac, fqdn = rows("select ts, mac, client_fqdn from dhcp where assigned_addr = ?", victim)[0]
-assert set(identity["macs"][victim]) == {mac}, "la MAC DHCP ne correspond pas aux trames"
-logon_ts, client = rows('''select ts, client from kerberos where request_type = 'AS' and success
-                           and "id.orig_h" = ? order by ts limit 1''', victim)[0]
-account = client.split("/")[0]
-samr = next(s for s in identity["samr"] if s["client"] == victim and s["strings"][0].lower() == account.lower())
-person = samr["strings"][1]
+lease_ts, mac, fqdn = first_row("Bail DHCP du poste", "select ts, mac, client_fqdn from dhcp where assigned_addr = ?", victim)
+if set(identity["macs"].get(victim, [])) != {mac}:
+    sys.exit("La MAC donnée par DHCP ne correspond pas aux trames du poste")
+logon_ts, account = first_row("Authentification d'un compte utilisateur", '''select ts, split_part(client, '/', 1) from kerberos
+    where request_type = 'AS' and success and "id.orig_h" = ? and not ends_with(split_part(client, '/', 1), '$')
+    order by ts limit 1''', victim)
+samr = next((s for s in identity["samr"] if s["client"] == victim and s["account"].lower() == account.lower()), None)
+if not samr:
+    sys.exit(f"Nom associé au compte {account} : introuvable, adapter le script")
+person = samr["name"]
 
 # --- Serveur de contrôle et requêtes ---
-c2_dns_ts, c2_domain = rows('''select ts, query from dns where "id.orig_h" = ? and ts <= ?
-                                  and list_contains(answers, ?) order by ts desc limit 1''', victim, c2_start, c2)[0]
+c2_dns_ts, c2_domain = first_row("Domaine du serveur de contrôle", '''select ts, query from dns where "id.orig_h" = ? and ts <= ?
+                                  and list_contains(answers, ?) order by ts desc limit 1''', victim, c2_start, c2)
 beacons = [r[0] for r in rows("select ts from http where uid = ? order by ts", uid)]
+if len(beacons) < 2:
+    sys.exit(f"{len(beacons)} requête HTTP dans la connexion de contrôle, 2 attendues au minimum")
 gaps = [b - a for a, b in zip(beacons, beacons[1:])]
 before = rows('''select min(ts), query from dns where "id.orig_h" = ? and ts between ? - 2 and ? and query <> ?
                  group by query order by 1''', victim, c2_dns_ts, c2_dns_ts, c2_domain)
-first, last = rows("select min(ts), max(ts + coalesce(duration, 0)) from conn")[0]
 
 def defang(text):
     """Neutralise les adresses malveillantes dans les fichiers publiés."""
@@ -80,8 +99,8 @@ def defang(text):
 late = [a for a in alerts if a.get("pkt_src") == "stream (flow timeout)"]
 
 events = [
-    (first, "Capture", "Premier paquet de la capture", "conn.log", "fait"),
-    (lease_ts, "Identité", f"Début de l'échange DHCP qui attribue {victim} à {fqdn} ({mac})", "dhcp.log", "fait"),
+    (identity["first"], "Capture", "Premier paquet de la capture", "capture, paquet 1", "fait"),
+    (lease_ts, "Identité", f"Début de l'échange DHCP de {fqdn} ({mac}) pour l'adresse {victim}", "dhcp.log", "fait"),
     (logon_ts, "Identité", f"Authentification Kerberos réussie du compte {account}", "kerberos.log", "fait"),
     (samr["ts"], "Identité", f"L'annuaire associe {account} à {person}", f"capture, paquet {samr['packet']}", "fait"),
     *((ts, "Contexte", f"Partage réseau ouvert : {path}", "smb_mapping.log", "fait")
@@ -93,13 +112,10 @@ events = [
     (beacons[0], "Contrôle", "Première requête NetSupport dans cette connexion, en HTTP non chiffré sur le port 443", "http.log", "fait"),
     (beacons[-1], "Contrôle", f"Dernière des {len(beacons)} requêtes HTTP de cette même connexion ; intervalle médian {statistics.median(gaps):.1f} s",
      "http.log", "fait"),
-    (last, "Capture", f"Fin de la capture ; connexion de contrôle {'encore ouverte' if state == 'S1' else state}", "conn.log", "fait"),
+    (identity["last"], "Capture", f"Dernier paquet de la capture ; connexion de contrôle {'encore ouverte' if state == 'S1' else state}",
+     f"capture, paquet {identity['packets']}, et conn.log", "fait"),
 ]
 events.sort(key=lambda e: e[0])
-with open(OUT / "chronologie.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f, lineterminator="\n")
-    w.writerow(["heure_utc", "phase", "evenement", "preuve", "statut"])
-    w.writerows([utc(e[0]), *map(defang, e[1:])] for e in events)
 
 # --- Graphe complet ---
 g = nx.MultiDiGraph()
@@ -140,6 +156,14 @@ for a in alerts:
     signatures[key] = signatures.get(key, 0) + 1
 for (ip, sig), n in signatures.items():
     link(ip, "ip externe", sig, "alerte", "déclenche", "eve.json", n, ip == c2)
+
+# --- Contrôles, puis écriture : aucun fichier n'est produit si un résultat ne tient pas ---
+assert nx.has_path(g, person, c2), "aucun chemin entre le nom et le serveur de contrôle"
+assert beacons[0] >= c2_start and beacons[-1] <= c2_end, "requêtes hors de la connexion de contrôle"
+with open(OUT / "chronologie.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["heure_utc", "phase", "evenement", "preuve", "statut"])
+    w.writerows([utc(e[0]), *map(defang, e[1:])] for e in events)
 nx.write_graphml(g, OUT / "graphe.graphml")
 
 # --- Schéma d'enquête : trait plein pour une relation observée, pointillé pour ce qui n'est pas établi ---
@@ -205,7 +229,7 @@ for a, b, text, solid in links:
         label(bend, (top(a) + top(b) + H) / 2 + 10, text)
 # Connexion directe du poste au serveur, par la marge de gauche.
 arrow(f"M{LEFT} {top('poste') + H / 2}H60V{top('serveur') + H / 2}H{LEFT}")
-label(60, (top("poste") + top("serveur") + H) / 2 - 12, ["1 connexion", f"{len(beacons)} requêtes", "HTTP"])
+label(60, (top("poste") + top("serveur") + H) / 2 - 12, ["une connexion,", f"{len(beacons)} requêtes", "HTTP"])
 for key, (x, _, style, kind, value) in boxes.items():
     fill, stroke, dash = COLORS[style]
     svg.append(f'<rect x="{x}" y="{top(key)}" width="{W}" height="{H}" rx="6" fill="{fill}" stroke="{stroke}" stroke-width="1.5"{dash}/>')
@@ -215,16 +239,13 @@ svg.append(f'<text x="10" y="{HEIGHT - 28}" font-size="14" fill="#3b424c">Trait 
 svg.append(f'<text x="10" y="{HEIGHT - 9}" font-size="14" fill="#3b424c">Rouge : lié au serveur de contrôle. Bleu : compte et poste.</text></svg>')
 (OUT / "graphe.svg").write_text("\n".join(svg) + "\n", encoding="utf-8", newline="\n")
 
-# --- Contrôles : le script échoue si un résultat ne tient pas ---
-assert nx.has_path(g, person, c2), "aucun chemin entre la personne et le serveur de contrôle"
-assert beacons[0] >= c2_start and beacons[-1] <= c2_end
 assert nx.read_graphml(OUT / "graphe.graphml").number_of_edges() == g.number_of_edges()
 
 for e in events:
     print(utc(e[0]), "|", *e[1:])
 print(f"\nC2 : {len(beacons)} requêtes, écart médian {statistics.median(gaps):.1f} s (min {min(gaps):.1f}, max {max(gaps):.1f}), "
       f"{sent} octets envoyés, {received} reçus")
-print(f"Jointure : {len(alerts)} alertes, chacune rattachée à une seule connexion Zeek")
+print(f"Jointure : {len(alerts)} alertes, chacune rattachée à une seule connexion Zeek ; {len(unjoined)} sans ports, non rattachée(s)")
 print(f"Alertes mal datées par Suricata : {len(late)} ({', '.join(sorted({a['alert']['signature'] for a in late}))})")
 print(f"Graphe : {g.number_of_nodes()} nœuds, {g.number_of_edges()} liens")
 known = {a for (l,) in rows("select answers from dns where answers is not null") for a in l}

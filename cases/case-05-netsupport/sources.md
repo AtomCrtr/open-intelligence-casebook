@@ -10,6 +10,6 @@ Toutes les sources sont **link-only** : ni la capture, ni le corrigé, ni les r�
 | S-004 | Règles ET Open, version du 1er janvier 2027 | règles de détection, SHA-256 du jeu `170bdef907a3d14f396636e4930297b53c6e291bdc3eceab3463a7b4e41dbc9b` | alertes Suricata : règles 2035892, 2035895 et 2013926 | [lien](https://rules.emergingthreats.net/open/) |
 | S-005 | Unit 42, campagne NetSupport de 2020 | analyse fournisseur | caractère générique de `/fakeurl.htm` | [lien](https://unit42.paloaltonetworks.com/cortex-xdr-detects-netsupport-manager-rat-campaign) |
 | S-006 | Pen Test Partners, étude du protocole NetSupport | analyse technique | caractère générique de `/fakeurl.htm` | [lien](https://pentestpartners.com/security-blog/how-to-reverse-engineer-a-protocol) |
-| S-007 | MITRE ATT&CK, T1219, T1071.001 et T1571 | référentiel | noms des techniques | [lien](https://attack.mitre.org/techniques/T1219/) |
+| S-007 | MITRE ATT&CK, T1219.002, T1071.001 et T1571 | référentiel | noms des techniques | [lien](https://attack.mitre.org/techniques/T1219/002/) |
 
 S-005 et S-006 ont été lues intégralement par l’assistant. Leurs exemples montrent le même chemin, le même `User-Agent` et les mêmes commandes, avec d’autres serveurs.
