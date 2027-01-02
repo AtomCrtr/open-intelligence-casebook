@@ -45,6 +45,7 @@ strong { color:#142d4c; }
 body.reading-guide > h1:not(:first-of-type) { break-before:auto; }
 .case-xz th { overflow-wrap:normal; }
 .case-xz td:first-child { min-width:12mm; }
+.case-netsupport th, .case-netsupport td { overflow-wrap:break-word; }
 @media print {
   a { color:#173d6b; }
   h1 { break-after:avoid; }

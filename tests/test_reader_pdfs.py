@@ -73,7 +73,7 @@ def test_checksum_manifest_includes_case4_and_reading_guide(tmp_path, monkeypatc
     publication.mkdir()
     monkeypatch.setattr(builder, 'PUB', publication)
     for number, slug in enumerate(
-        ['case-01-titanium', 'case-02-portal-kombat', 'case-03-gnss-interference', 'case-04-xz-utils'], 1
+        ['case-01-titanium', 'case-02-portal-kombat', 'case-03-gnss-interference', 'case-04-xz-utils', 'case-05-netsupport'], 1
     ):
         case = tmp_path / 'cases' / slug
         case.mkdir(parents=True)
@@ -151,7 +151,7 @@ def test_summary_requires_balanced_markers_and_preserves_anchors():
 
 def test_delivered_pdfs_have_intact_text_and_summary_before_contents():
     paths = [builder.C1/'report.pdf', builder.C2/'report.pdf', builder.C3/'report.pdf',
-             builder.C4/'report.pdf', builder.ROOT/'READING_GUIDE.pdf', builder.ROOT/'BEGINNER_READING_TEST.pdf']
+             builder.C4/'report.pdf', builder.C5/'report.pdf', builder.ROOT/'READING_GUIDE.pdf', builder.ROOT/'BEGINNER_READING_TEST.pdf']
     for path in paths:
         builder.validate_text_layer(path)
         with fitz.open(path) as doc:

@@ -62,7 +62,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends pandoc poppler-utils fonts-noto-core
           python -m pip install --disable-pip-version-check \
+            duckdb==2.0.1 \
             matplotlib==3.10.8 \
+            networkx==3.6.1 \
             pymupdf==1.26.7 \
             pytest==8.4.1 \
             weasyprint==68.0
@@ -123,6 +125,7 @@ jobs:
               list((root/'cases/case-03-gnss-interference/figures').glob('*.svg')) +
               [root/'cases/case-01-titanium/report.pdf', root/'cases/case-02-portal-kombat/report.pdf',
                root/'cases/case-03-gnss-interference/report.pdf', root/'cases/case-04-xz-utils/report.pdf',
+               root/'cases/case-05-netsupport/report.pdf',
                root/'READING_GUIDE.pdf', root/'BEGINNER_READING_TEST.pdf', root/'publication/checksums.sha256']
           )
           def digest(p): return sha256(p.read_bytes()).hexdigest()
@@ -139,6 +142,7 @@ jobs:
               list((root/'cases/case-03-gnss-interference/figures').glob('*.svg')) +
               [root/'cases/case-01-titanium/report.pdf', root/'cases/case-02-portal-kombat/report.pdf',
                root/'cases/case-03-gnss-interference/report.pdf', root/'cases/case-04-xz-utils/report.pdf',
+               root/'cases/case-05-netsupport/report.pdf',
                root/'READING_GUIDE.pdf', root/'BEGINNER_READING_TEST.pdf', root/'publication/checksums.sha256']
           )
           def digest(p): return sha256(p.read_bytes()).hexdigest()
@@ -184,6 +188,7 @@ jobs:
           contact_sheet('cases/case-02-portal-kombat/report.pdf', '/tmp/publication-visual-qa/case-02-contact-sheet.png')
           contact_sheet('cases/case-03-gnss-interference/report.pdf', '/tmp/publication-visual-qa/case-03-contact-sheet.png')
           contact_sheet('cases/case-04-xz-utils/report.pdf', '/tmp/publication-visual-qa/case-04-contact-sheet.png')
+          contact_sheet('cases/case-05-netsupport/report.pdf', '/tmp/publication-visual-qa/case-05-contact-sheet.png')
           contact_sheet('READING_GUIDE.pdf', '/tmp/publication-visual-qa/guide-contact-sheet.png')
           contact_sheet('BEGINNER_READING_TEST.pdf', '/tmp/publication-visual-qa/beginner-contact-sheet.png')
           PY
@@ -218,6 +223,7 @@ jobs:
             'cases/case-03-gnss-interference/figures/*.svg' \
             cases/case-03-gnss-interference/report.pdf \
             cases/case-04-xz-utils/report.pdf \
+            cases/case-05-netsupport/report.pdf \
             READING_GUIDE.pdf \
             BEGINNER_READING_TEST.pdf \
             publication/checksums.sha256 \

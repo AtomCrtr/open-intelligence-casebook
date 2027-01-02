@@ -1,0 +1,14 @@
+heure_utc,phase,evenement,preuve,statut
+2026-02-28 19:55:06.482,Capture,Premier paquet de la capture,"capture, paquet 1",fait
+2026-02-28 19:55:07.959,Identité,Début de l'échange DHCP de DESKTOP-TEYQ2NR.easyas123.tech (00:19:d1:b2:4d:ad) pour l'adresse 10.2.28.88,dhcp.log,fait
+2026-02-28 19:55:23.053,Identité,Authentification Kerberos réussie du compte brolf,kerberos.log,fait
+2026-02-28 19:55:23.237,Identité,L'annuaire associe brolf à Becka Rolf,"capture, paquet 339",fait
+2026-02-28 19:55:23.297,Contexte,Partage réseau ouvert : \\EASYAS123-DC\Shared,smb_mapping.log,fait
+2026-02-28 19:55:50.920,Contexte,"Résolution DNS de www.fmcsa.dot.gov, juste avant celle du serveur de contrôle",dns.log,fait ; lien non établi
+2026-02-28 19:55:51.250,Contrôle,vadusa[.]xyz est résolu en 45.131.214[.]85,dns.log,fait
+2026-02-28 19:55:51.373,Contrôle,Connexion de 10.2.28.88 vers 45.131.214[.]85:443,conn.log,fait
+2026-02-28 19:55:51.530,Contrôle,"Première requête NetSupport dans cette connexion, en HTTP non chiffré sur le port 443",http.log,fait
+2026-02-28 21:31:00.697,Contexte,Partage réseau ouvert : \\EASYAS123-DC.easyas123.tech\sysvol,smb_mapping.log,fait
+2026-02-28 23:07:01.086,Contexte,Partage réseau ouvert : \\EASYAS123-DC.easyas123.tech\sysvol,smb_mapping.log,fait
+2026-03-01 00:16:28.527,Contrôle,Dernière des 264 requêtes HTTP de cette même connexion ; intervalle médian 60.1 s,http.log,fait
+2026-03-01 00:16:35.687,Capture,Dernier paquet de la capture ; connexion de contrôle encore ouverte,"capture, paquet 15512, et conn.log",fait

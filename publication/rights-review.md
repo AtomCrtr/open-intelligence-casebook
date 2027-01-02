@@ -77,6 +77,22 @@ Aucune tentative d'identification des personnes derrière les pseudonymes ; aucu
 
 **Décision : autorisé pour le texte original et les courts extraits attribués ; aucun document tiers redistribué.**
 
+## Case 05 - NetSupport
+
+**Revue du 1er janvier 2027**, lecture prudente, pas un avis juridique.
+
+| Élément public | Origine | Traitement | Décision |
+|---|---|---|---|
+| `report.md`, `report.pdf`, `README.md`, `REPRODUCE.md`, `evidence-map.md`, `sources.md`, `provenance.csv` | rédaction analytique originale | CC BY 4.0 pour le contenu original | **autorisé** |
+| `scripts/*.py` | code original | Apache 2.0 | **autorisé** |
+| `data/chronologie.csv`, `figures/graphe.svg` | résultats dérivés de la capture | faits techniques reformulés ; aucun paquet ni contenu de fichier | **derived-only** |
+| capture, corrigé et mot de passe de l'archive (Malware-Traffic-Analysis.net) | exercice d'un auteur tiers | liens et empreintes uniquement | **link-only** |
+| règles ET Open | jeu de règles tiers | quelques noms de signatures cités ; règles non copiées | **link-only** |
+
+Les noms de personne, de compte et d'entreprise sont ceux du scénario de l'exercice.
+
+**Décision : autorisé pour le contenu original et les résultats dérivés ; aucun document tiers redistribué.**
+
 ## Licences de l'édition
 
 - code original : Apache License 2.0 ;

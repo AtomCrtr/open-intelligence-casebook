@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 550" font-family="Noto Sans, Segoe UI, Arial, sans-serif" role="img">
+<title>Graphe d'enquête : brolf, DESKTOP-TEYQ2NR.easyas123.tech, 45.131.214[.]85</title>
+<rect width="840" height="550" fill="#fff"/>
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6470"/></marker></defs>
+<path d="M400 43.0H580" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="490.0" y="17.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">associé à</text>
+<text x="490.0" y="17.0" text-anchor="middle" font-size="14" fill="#3b424c">associé à</text>
+<text x="490.0" y="35.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">paquet 339</text>
+<text x="490.0" y="35.0" text-anchor="middle" font-size="14" fill="#3b424c">paquet 339</text>
+<path d="M275.0 76V148" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="287.0" y="109" text-anchor="start" font-size="14" stroke="#fff" stroke-width="5">s&#x27;authentifie depuis</text>
+<text x="287.0" y="109" text-anchor="start" font-size="14" fill="#3b424c">s&#x27;authentifie depuis</text>
+<text x="287.0" y="127" text-anchor="start" font-size="14" stroke="#fff" stroke-width="5">Kerberos</text>
+<text x="287.0" y="127" text-anchor="start" font-size="14" fill="#3b424c">Kerberos</text>
+<path d="M400 181.0H580" fill="none" stroke="#5b6470" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#f)"/>
+<text x="490.0" y="173.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">non établi</text>
+<text x="490.0" y="173.0" text-anchor="middle" font-size="14" fill="#3b424c">non établi</text>
+<path d="M275.0 214V286" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="287.0" y="247" text-anchor="start" font-size="14" stroke="#fff" stroke-width="5">résout</text>
+<text x="287.0" y="247" text-anchor="start" font-size="14" fill="#3b424c">résout</text>
+<text x="287.0" y="265" text-anchor="start" font-size="14" stroke="#fff" stroke-width="5">DNS</text>
+<text x="287.0" y="265" text-anchor="start" font-size="14" fill="#3b424c">DNS</text>
+<path d="M275.0 352V424" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="287.0" y="385" text-anchor="start" font-size="14" stroke="#fff" stroke-width="5">pointe vers</text>
+<text x="287.0" y="385" text-anchor="start" font-size="14" fill="#3b424c">pointe vers</text>
+<text x="287.0" y="403" text-anchor="start" font-size="14" stroke="#fff" stroke-width="5">DNS</text>
+<text x="287.0" y="403" text-anchor="start" font-size="14" fill="#3b424c">DNS</text>
+<path d="M400 457.0H580" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="490.0" y="449.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">déclenche</text>
+<text x="490.0" y="449.0" text-anchor="middle" font-size="14" fill="#3b424c">déclenche</text>
+<path d="M400 202H490.0V319.0H580" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="490.0" y="260.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">résout aussi</text>
+<text x="490.0" y="260.0" text-anchor="middle" font-size="14" fill="#3b424c">résout aussi</text>
+<path d="M150 181.0H60V457.0H150" fill="none" stroke="#5b6470" stroke-width="1.5" marker-end="url(#f)"/>
+<text x="60" y="307.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">une connexion,</text>
+<text x="60" y="307.0" text-anchor="middle" font-size="14" fill="#3b424c">une connexion,</text>
+<text x="60" y="325.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">264 requêtes</text>
+<text x="60" y="325.0" text-anchor="middle" font-size="14" fill="#3b424c">264 requêtes</text>
+<text x="60" y="343.0" text-anchor="middle" font-size="14" stroke="#fff" stroke-width="5">HTTP</text>
+<text x="60" y="343.0" text-anchor="middle" font-size="14" fill="#3b424c">HTTP</text>
+<rect x="150" y="10" width="250" height="66" rx="6" fill="#eef3fb" stroke="#2f5d9b" stroke-width="1.5"/>
+<text x="275.0" y="36" text-anchor="middle" font-size="14" fill="#3b424c">Compte</text>
+<text x="275.0" y="58" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">brolf</text>
+<rect x="580" y="10" width="250" height="66" rx="6" fill="#eef3fb" stroke="#2f5d9b" stroke-width="1.5"/>
+<text x="705.0" y="36" text-anchor="middle" font-size="14" fill="#3b424c">Nom dans l&#x27;annuaire</text>
+<text x="705.0" y="58" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">Becka Rolf</text>
+<rect x="150" y="148" width="250" height="66" rx="6" fill="#eef3fb" stroke="#2f5d9b" stroke-width="1.5"/>
+<text x="275.0" y="174" text-anchor="middle" font-size="14" fill="#3b424c">Poste, 10.2.28.88</text>
+<text x="275.0" y="196" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">DESKTOP-TEYQ2NR</text>
+<rect x="580" y="148" width="250" height="66" rx="6" fill="#fff" stroke="#5b6470" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="705.0" y="174" text-anchor="middle" font-size="14" fill="#3b424c">Personne au clavier</text>
+<text x="705.0" y="196" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">inconnue</text>
+<rect x="150" y="286" width="250" height="66" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="1.5"/>
+<text x="275.0" y="312" text-anchor="middle" font-size="14" fill="#3b424c">Domaine</text>
+<text x="275.0" y="334" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">vadusa[.]xyz</text>
+<rect x="150" y="424" width="250" height="66" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="1.5"/>
+<text x="275.0" y="450" text-anchor="middle" font-size="14" fill="#3b424c">Serveur de contrôle</text>
+<text x="275.0" y="472" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">45.131.214[.]85, port 443</text>
+<rect x="580" y="424" width="250" height="66" rx="6" fill="#fdecea" stroke="#b3261e" stroke-width="1.5"/>
+<text x="705.0" y="450" text-anchor="middle" font-size="14" fill="#3b424c">Alertes Suricata</text>
+<text x="705.0" y="472" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">530 alertes, 3 règles</text>
+<rect x="580" y="286" width="250" height="66" rx="6" fill="#fff" stroke="#5b6470" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="705.0" y="312" text-anchor="middle" font-size="14" fill="#3b424c">Site consulté, rôle inconnu</text>
+<text x="705.0" y="334" text-anchor="middle" font-size="16" font-weight="600" fill="#1c2128">www.fmcsa.dot.gov</text>
+<text x="10" y="522" font-size="14" fill="#3b424c">Trait plein : relation observée dans la capture. Pointillé : non établi.</text>
+<text x="10" y="541" font-size="14" fill="#3b424c">Rouge : lié au serveur de contrôle. Bleu : compte et poste.</text></svg>

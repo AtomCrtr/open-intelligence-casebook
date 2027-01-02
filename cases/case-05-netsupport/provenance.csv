@@ -1,0 +1,20 @@
+claim_id,source_id,evidence_role,information_lineage,independence_note,scope_limit
+C5-PUB-001,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,training scenario; one host
+C5-PUB-001,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
+C5-PUB-002,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,name declared by the host
+C5-PUB-002,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
+C5-PUB-003,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,authentication only; neither session type nor person at the keyboard
+C5-PUB-003,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
+C5-PUB-004,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,name held by the directory; not an identification of the person
+C5-PUB-004,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the expected answer only
+C5-PUB-005,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,encoded payload not decrypted
+C5-PUB-005,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,names the tool and the server only
+C5-PUB-005,S-004,detection_rule,ET-OPEN-RULESET,rules independent of the exercise but applied to the same capture,ruleset of 2027-01-01; ten months after the events
+C5-PUB-006,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,observed window only
+C5-PUB-006,S-003,answer_key,MTA-EXERCISE-2026-02-28,same author as the capture; not independent,confirms the count; not the interval
+C5-PUB-007,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,not mentioned by the answer key
+C5-PUB-008,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,content of the two replies not decoded; nothing known before or after the capture
+C5-PUB-009,S-002,analytical_inference,MTA-EXERCISE-2026-02-28,single capture,two competing hypotheses; infection vector not observed; part of the traffic is encrypted
+C5-PUB-010,S-005,secondary_technical,UNIT42-NETSUPPORT-2020,unrelated 2020 campaign,other server; path not proof of a given attacker
+C5-PUB-010,S-006,secondary_technical,PENTESTPARTNERS-NETSUPPORT,study of the legitimate software,2013 evaluation version
+C5-PUB-011,S-002,primary_technical,MTA-EXERCISE-2026-02-28,single capture,this channel and window only; encoded payload not decoded
